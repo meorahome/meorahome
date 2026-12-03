@@ -568,7 +568,10 @@
   .piece strong {grid-column:1/-1;font-size:.83rem}
   #simpleCalc button {cursor:pointer;border:1px solid #a7b9a9;background:#eef4ed;border-radius:8px;color:#264e3b;min-height:40px;padding:0 .9rem;font-size:.88rem}
   #simpleCalc .piece button {background:white;color:#9c382a;font-size:1.3rem;padding:0 .65rem}
-  .pack-line {display:grid;grid-template-columns:minmax(0,1fr) 65px auto;gap:6px;align-items:end;margin:.7rem 0}
+  .pack-line {display:grid;grid-template-columns:minmax(0,1fr) 86px auto;gap:6px;align-items:end;margin:.7rem 0}
+  .sticker-tools {grid-column:1/-1;display:flex;align-items:end;gap:.45rem;flex-wrap:wrap;background:#edf4ec;padding:.65rem;border-radius:.55rem}
+  .sticker-tools label {flex:0 1 155px}
+  .sticker-tools small {flex-basis:100%;font-size:.83rem}
   #pricePickers select {max-width:100%;text-overflow:ellipsis}
   #simpleCalc .pack-line button {padding:0 .6rem}
   #etsy .lastInputs {display:flex;gap:12px;align-items:end;justify-content:space-between}
@@ -1649,35 +1652,23 @@ function packUnit(name) {
   if(/наборами/i.test(name))return 'набор';
   return 'шт.';
 }
-function packRows(){
-  return Array.from($('packChoices').children,r=>[r.querySelector('select').value,r.querySelector('input').value]);
-}
+
 function sumPack(){
-  const lines=packRows().filter(([k])=>k);
-  $('stockPack').value=JSON.stringify(lines);
-  let total=0;
-  for(const [key,v] of lines){
-    const qty=Number(v.replace(',','.'));
-    if(!Number.isFinite(qty)||qty<=0){$('piecePack').value='';changed();return;}
-    total+=JSON.parse(key)[1]*qty;
-  }
-  $('piecePack').value=String(Number(total.toFixed(6)));
+  const rows=Array.from($('packChoices').children).filter(r=>r.pick.value);
+  $('stockPack').value=JSON.stringify(rows.map(r=>[r.pick.value,r.amount.value,r.size?.value??null]));
+  const total=rows.reduce((s,r)=>s+r.lineTotal(),0);
+  $('piecePack').value=Number.isFinite(total)?String(Number(total.toFixed(6))):'';
   changed();
 }
-function addPack(key='',qty='1'){
+// size=null keeps the original stock units on existing rows. A blank size
+// on a new sheet/bundle requires the actual sticker count before pricing.
+function addPack(key='',qty='1',size=null){
   const container=$('packChoices'),row=document.createElement('div');
   row.className='pack-line';
   const label=document.createElement('label'),sel=document.createElement('select');
   label.textContent='Упаковка'; label.append(sel);row.append(label);
-  const amount=field(row,key?packUnit(JSON.parse(key)[0]):'Кол-во',qty,'text');
-  amount.inputMode='decimal';
-  picker(sel,'packaging',key,(newKey,item)=>{
-    amount.parentNode.firstChild.textContent=item?packUnit(item[0]):'Кол-во';
-    amount.value='1';
-    sumPack();
-  });
-  sel.options[0].textContent='Выбрать…';
-  amount.oninput=e=>{e.stopPropagation();if(sel.value)sumPack();};
+  const amount=field(row,'Кол-во',qty,'text');
+  row.pick=sel;row.amount=amount;
   const remove=document.createElement('button');
   remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Убрать упаковку');
   remove.onclick=()=>{
@@ -1685,7 +1676,63 @@ function addPack(key='',qty='1'){
     if(sel.value)sumPack();
     if(!container.children.length)addPack();
   };
-  row.append(remove);
+  const extra=document.createElement('div');
+  extra.className='sticker-tools';
+  row.append(remove,extra);
+  const edited=e=>{e.stopPropagation();if(sel.value)sumPack();};
+  amount.oninput=edited;
+  function describe(item,count,fresh=false) {
+    const [name,price]=item||['',0];
+    const unit=packUnit(name);
+    const sticker=/наклейк|стикер|sticker/i.test(name)&&['шт.','лист','набор'].includes(unit);
+    const grouped=sticker&&unit!=='шт.';
+    const pieces=sticker&&(!grouped||count!==null);
+    if(fresh) amount.value=pieces?'3':'1';
+    amount.inputMode=pieces?'numeric':'decimal';
+    amount.parentNode.firstChild.textContent=pieces?'В заказ, шт.':(item?unit:'Кол-во');
+    row.size=null;
+    extra.replaceChildren();
+    extra.hidden=!sticker;
+    function button(title,click) {
+      const btn=document.createElement('button');
+      btn.type='button';btn.textContent=title;btn.onclick=click;
+      extra.append(btn);
+    }
+    if(grouped&&pieces) {
+      row.size=field(extra,unit==='лист'?'Наклеек на листе':'Наклеек в наборе',count,'text');
+      row.size.inputMode='numeric';
+      row.size.placeholder='Например, 50';
+      row.size.oninput=edited;
+    }
+    if(pieces) for(const n of [3,4]) button(n+' шт.',()=>{amount.value=n;sumPack();});
+    if(grouped) button(pieces?'Целый '+unit:'Считать поштучно',()=>{
+      describe(item,pieces?null:'',true);sumPack();
+    });
+    const note=document.createElement('small');
+    note.setAttribute('aria-live','polite');
+    extra.append(note);
+    row.lineTotal=()=>{
+      const n=Number(amount.value.replace(',','.')), divisor=row.size?Number(row.size.value):1;
+      if(!Number.isSafeInteger(divisor)||divisor<1) {
+        note.textContent=unit==='лист'?'Укажи число наклеек на одном листе.':'Укажи число наклеек в одном наборе.';
+        return NaN;
+      }
+      if(!Number.isFinite(n)||n<=0||(pieces&&!Number.isSafeInteger(n))) {
+        note.textContent='Проверь количество в заказе.';
+        return NaN;
+      }
+      const total=price*n/divisor;
+      if(sticker) {
+        const rate=(price/divisor).toLocaleString('ru-RU',{maximumFractionDigits:6});
+        note.textContent=rate+' €/'+(pieces?'шт.':unit)+' × '+ru(n)+' = '+euro(total)+' на заказ';
+      }
+      return total;
+    };
+    row.lineTotal();
+  }
+  picker(sel,'packaging',key,(newKey,item)=>{describe(item,'',true);sumPack();});
+  sel.options[0].textContent='Выбрать…';
+  describe(key?JSON.parse(key):null,size);
   container.append(row);
 }
 $('addPack').onclick=()=>addPack();
@@ -1706,7 +1753,7 @@ function setupStock() {
   });
   $('packChoices').replaceChildren();
   const pack=JSON.parse($('stockPack').value||'[]');
-  if(pack.length)for(const [k,q] of pack)addPack(k,q);else addPack();
+  if(pack.length)for(const [k,q,size] of pack)addPack(k,q,size);else addPack();
   pieceRows().forEach((r,i)=>{
     if(pieceRows().length===1 && !r.price.value) return;
     const label=document.createElement('label'),el=document.createElement('select');
