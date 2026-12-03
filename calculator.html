@@ -502,192 +502,77 @@
 
   <header>
     <h1>Калькулятор цены Etsy</h1>
-    <p>Meora Home · Badalona, España</p>
+    <p>Meora Home · Omi Nomi</p>
   </header>
 
-  <!-- COSTS -->
-  <div class="grid">
-
-    <!-- Materials — full width -->
-    <div class="card full-width">
-      <div class="card-title">Себестоимость · Материалы</div>
-
-      <!-- Printer selector -->
-      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap">
-        <label style="font-size:0.78rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.07em;margin:0;display:inline">🖨 Принтер</label>
-        <select id="printerSelect" style="width:auto;min-width:190px">
-          <option value="a1" selected>Bambulab A1</option>
-          <option value="u1">Snapmaker U1</option>
-        </select>
-        <span id="printerInfo" style="font-size:0.7rem;color:var(--muted);font-family:'DM Mono',monospace"></span>
-      </div>
-
-      <!-- Multi-part toggle -->
-      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem">
-        <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;font-size:0.78rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.07em">
-          <input type="checkbox" id="multiPartToggle" style="width:1rem;height:1rem;accent-color:var(--accent);cursor:pointer">
-          Изделие из нескольких частей / пластин
-        </label>
-      </div>
-
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem 1.5rem;margin-bottom:1rem">
-
-        <!-- PLA -->
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:0.7rem">🧵 Пластик PLA</div>
-
-          <!-- Single-part fields (shown when toggle OFF) -->
-          <div id="singlePartFields">
-            <div class="field">
-              <label>Вес изделия</label>
-              <div class="input-wrap">
-                <input type="number" id="plaGrams" value="30" step="1" min="0">
-                <span class="unit">г</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Цена катушки 1 кг</label>
-              <div class="input-wrap">
-                <input type="number" id="plaSpoolPrice" value="23" step="0.5" min="0">
-                <span class="unit">€</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Multi-part fields (shown when toggle ON) -->
-          <div id="multiPartFields" style="display:none">
-            <div class="field">
-              <label>Цена катушки 1 кг</label>
-              <div class="input-wrap">
-                <input type="number" id="plaSpoolPriceMulti" value="23" step="0.5" min="0">
-                <span class="unit">€</span>
-              </div>
-            </div>
-            <div id="partsContainer">
-              <!-- Parts added dynamically -->
-            </div>
-            <button onclick="addPart()" style="margin-top:0.5rem;width:100%;padding:0.4rem;border:1px dashed var(--border);border-radius:6px;background:transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.72rem;cursor:pointer;letter-spacing:0.06em">+ добавить часть</button>
-          </div>
-
-          <div style="background:var(--bg);border-radius:6px;padding:0.5rem 0.7rem;margin-top:0.5rem;display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:0.75rem;color:var(--muted)">Стоимость пластика</span>
-            <strong id="plaCalc" style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent)">—</strong>
-          </div>
-        </div>
-
-        <!-- Electricity -->
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:0.7rem">⚡ Электричество</div>
-
-          <!-- Single-part -->
-          <div id="singleElecFields">
-            <div class="field">
-              <label>Время печати пластины</label>
-              <div class="input-wrap">
-                <input type="number" id="printHours" value="2" step="0.25" min="0">
-                <span class="unit">ч</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Штук на пластине</label>
-              <div class="input-wrap">
-                <input type="number" id="itemsPerPlate" value="1" step="1" min="1">
-                <span class="unit">шт</span>
-              </div>
-            </div>
-            <div class="field">
-              <label>Попыток печати</label>
-              <div class="input-wrap">
-                <input type="number" id="printAttempts" value="1" step="1" min="1">
-                <span class="unit">×</span>
-              </div>
-              <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem">сколько печатей на 1 годное изделие</div>
-            </div>
-            <div class="field">
-              <label>Брак / переprint</label>
-              <div class="input-wrap">
-                <input type="number" id="defectPct" value="0" step="1" min="0" max="50">
-                <span class="unit">%</span>
-              </div>
-              <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem">10% = каждая 10-я в брак</div>
-            </div>
-          </div>
-
-          <!-- Multi-part: elec is summed from parts -->
-          <div id="multiElecNote" style="display:none;font-size:0.72rem;color:var(--muted);font-family:'DM Mono',monospace;padding:0.5rem 0;line-height:1.5">
-            Время печати суммируется<br>из всех частей слева.<br><span style="color:var(--accent2)">× попыток</span> = сколько раз<br>деталь печаталась ради 1 годной
-          </div>
-
-          <div style="background:var(--bg);border-radius:6px;padding:0.5rem 0.7rem;margin-top:0.25rem;display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:0.75rem;color:var(--muted)">Стоимость печати</span>
-            <strong id="elecCalc" style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent)">—</strong>
-          </div>
-        </div>
-
-        <!-- Other + packaging + labor -->
-        <div>
-          <div style="font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:0.7rem">📦 Остальное</div>
-          <div class="field">
-            <label>Расходники (клей, краска, отделка)</label>
-            <div class="input-wrap">
-              <input type="number" id="consumables" value="0" step="0.05" min="0">
-              <span class="unit">€</span>
-            </div>
-            <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem">стоимость на 1 изделие</div>
-          </div>
-          <div class="field">
-            <label>Упаковка (коробка, бумага, лента)</label>
-            <div class="input-wrap">
-              <input type="number" id="packaging" value="3.00" step="0.05" min="0">
-              <span class="unit">€</span>
-            </div>
-          </div>
-          <div style="background:var(--bg);border-radius:6px;padding:0.5rem 0.7rem;margin-top:0.25rem;display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:0.75rem;color:var(--muted)">Итого материалы</span>
-            <strong id="materialsTotal" style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent);font-weight:700">—</strong>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Labor row -->
-      <div style="border-top:1px solid var(--border);padding-top:1rem">
-        <div style="font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent2);margin-bottom:0.7rem">🖐 Ручной труд</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
-          <div class="field" style="margin-bottom:0">
-            <label>Часов на изделие</label>
-            <div class="input-wrap">
-              <input type="number" id="hours" value="0.5" step="0.1" min="0">
-              <span class="unit">ч</span>
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:0">
-            <label>Ставка в час</label>
-            <div class="input-wrap">
-              <input type="number" id="rate" value="0" step="0.5" min="0">
-              <span class="unit">€</span>
-            </div>
-          </div>
-          <div style="display:flex;align-items:flex-end">
-            <div style="background:var(--bg);border-radius:6px;padding:0.5rem 0.7rem;width:100%;display:flex;justify-content:space-between;align-items:center">
-              <span style="font-size:0.75rem;color:var(--muted)">Стоимость труда</span>
-              <strong id="laborCalc" style="font-family:'DM Mono',monospace;font-size:0.85rem;color:var(--accent)">—</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Per-unit extras — MOVED TO SETTINGS BELOW -->
-
-    <!-- Faire / wholesale — MOVED TO SETTINGS BELOW -->
-
-    <!-- Etsy fees — MOVED TO SETTINGS BELOW -->
-
+<style>
+  #batch {display:grid;gap:1.15rem;margin-bottom:1.2rem}
+  #batch h2 {font-size:1.06rem;margin:0 0 .45rem}
+  #batch p, #batch summary {font-size:.84rem;line-height:1.5;margin:.4rem 0}
+  #batch summary {cursor:pointer;color:var(--accent)}
+  .batch-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:.65rem;align-items:end}
+  #batch label {font-size:.79rem;display:block;letter-spacing:0;text-transform:none;margin:0}
+  #batch input,#batch select {width:100%;min-width:0;margin-top:.25rem;padding:.55rem;font-size:1rem}
+  .batch-entry {display:grid;grid-template-columns:2fr 1fr 1fr auto;align-items:end;gap:.55rem;margin:.65rem 0}
+  #batch button {cursor:pointer;border:1px solid var(--border);border-radius:.5rem;padding:.6rem;color:var(--text);background:var(--bg);font-size:.83rem}
+  #batch button:hover {border-color:var(--accent)}
+  #batch button:disabled {opacity:.45;cursor:default}
+  #batchTotals {background:#e7efe9;border-radius:.6rem;padding:1rem;color:#193e32}
+  #batchTotal,#unitTotal {font-size:1.14rem}
+  #warning,#storageError {color:#903419}
+  [hidden] {display:none!important}
+  @media(max-width:600px) {
+    .batch-entry {grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--border);padding-bottom:.7rem}
+    .batch-entry label:first-child {grid-column:1/-1}
+    .batch-entry button {justify-self:start}
+    .batch-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+</style>
+<section class="card" id="batch">
+  <div>
+    <h2>01 · Профиль принтера</h2>
+    <label>Принтер
+      <select id="printerSelect">
+        <option value="x2d">Bambu Lab X2D</option>
+        <option value="u1">Snapmaker U1</option>
+        <option value="a1">Bambu Lab A1 · архив</option>
+      </select>
+    </label>
+    <p>Настройки, ставки и последняя партия сохраняются отдельно для каждого принтера только в этом браузере. Для X2D и U1 введи свои данные. Цифры A1 и начальные настройки продаж — примеры.</p>
+    <p id="storageError" role="status"></p>
+    <div class="batch-fields" id="machineFields"></div>
+    <details><summary>Что замерить на X2D и U1</summary>
+      <p>Повтори печать одной модели на каждом принтере. Запиши принтер, сопло, материал, слой, заполнение, поддержки и количество на столе. Если продаёшь многоцветные изделия, проведи отдельную пробу со сменами цвета.</p>
+      <p>От запуска на холодном принтере до окончания цикла запиши часы и разницу показаний розеточного счётчика в кВт·ч. Средние Вт = 1 000 × кВт·ч ÷ часы. Для каждой катушки взвесь расход до и после. Включи поддержки, продувку, башню и неудачные попытки один раз.</p>
+      <p>Засеки минуты активной работы и пересчитай готовые изделия после проверки. Цену покупки и тариф возьми из счетов. Часы списания — плановый срок в часах печати. Если пока нет замера, пометь оценку в названии пробы. Ставку обслуживания оцени по затратам на запчасти и сервис за те же часы. Не дублируй их в расходниках.</p>
+    </details>
   </div>
-
-  <!-- FIXED COSTS BLOCK — MOVED TO SETTINGS BELOW -->
-
+  <div>
+    <h2>02 · Партия одного изделия</h2>
+    <button id="freshBatch" type="button">Начать новую партию</button>
+    <p>В профиле хранится только последняя партия. Перед заменой перенеси результаты в журнал.</p>
+    <label>Модель и условия пробы<input type="text" id="job" placeholder="Модель, сопло, слой, дата"></label>
+    <p>Суммируй все пластины одного принтера, включая повторные и прерванные циклы. Для последних введи фактически потраченное время. Заполненные кВт·ч заменяют расчёт по средним Вт для этой строки. 1 ч 30 мин = 1,5 ч.</p>
+    <div id="runs"></div><button type="button" id="addRun">+ Пластина или попытка</button>
+  </div>
+  <div>
+    <h2>03 · Пластики на всю партию</h2>
+    <p>По строке на катушку или цвет. Укажи полный расход со всех пластин, с отходами и браком. Цена за кг = цена катушки ÷ масса пластика в кг.</p>
+    <div id="materials"></div><button type="button" id="addMaterial">+ Пластик или цвет</button>
+  </div>
+  <div>
+    <h2>04 · Приёмка и ручная работа</h2>
+    <p>Считай целые изделия, даже если они собраны из нескольких деталей. В труд партии включи подготовку, сборку, переделки и проверку. Работа по заказу и упаковка добавляются при продаже. Если эти затраты есть, замени нули. Ставку 0 укажи явно, если исключаешь оплату труда.</p>
+    <div class="batch-fields" id="workFields"></div>
+  </div>
+  <div id="batchTotals" aria-live="polite">
+    <p>Затраты на партию <strong id="batchTotal">—</strong> · На годное изделие <strong id="unitTotal">—</strong></p>
+    <p id="batchBreakdown"></p>
+    <p>Производственная себестоимость до упаковки, работы по заказу, доставки и комиссий.</p>
+    <p id="warning"></p>
+  </div>
+</section>
+<div id="saleResults" hidden>
   <!-- RESULTS -->
   <div class="result-card" id="resultCard">
     <div class="result-grid">
@@ -741,7 +626,7 @@
         <div id="markupDiff" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2)">—</div>
       </div>
       <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);line-height:1.6">
-        Craftybase считает от себестоимости (PLA + свет + расходники + упаковка + труд). Если выше рек. цены — можно поднять.
+        Craftybase считает от себестоимости (пластики + печать + расходники + упаковка + труд). Если выше рек. цены — можно поднять.
       </div>
     </div>
 
@@ -758,7 +643,7 @@
         <div style="margin-top:0.2rem;font-size:0.7rem;color:rgba(255,255,255,0.4)">не в убытке, но скромно</div>
       </div>
       <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);line-height:1.5">
-        Первые 3–4 месяца — набираешь отзывы. Когда будет 15–20 отзывов → поднимай до рекомендуемой цены.
+        Стартовая цена и скидки — варианты для сравнения. Оцени заработок и проверь условия акции до публикации.
       </div>
     </div>
   </div>
@@ -775,9 +660,9 @@
       <div>
         <label style="font-size:0.68rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:0.3rem">Штук в сете</label>
         <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:6px;overflow:hidden">
-          <input type="number" id="setQty" value="2" min="1" max="10" step="1"
+          <input type="number" id="setQty" value="2" min="1" step="1"
             style="border:none;padding:0.5rem 0.75rem;width:100%;font-family:'DM Mono',monospace;font-size:0.95rem;color:var(--text);background:transparent;outline:none"
-            oninput="calcSet()">
+            >
           <span style="font-size:0.75rem;color:var(--muted);padding-right:0.75rem">шт</span>
         </div>
       </div>
@@ -788,20 +673,20 @@
           <span style="font-size:0.75rem;color:var(--muted);padding-left:0.75rem">€</span>
           <input type="number" id="setPackaging" value="" placeholder="авто" min="0" step="0.1"
             style="border:none;padding:0.5rem 0.5rem;width:100%;font-family:'DM Mono',monospace;font-size:0.95rem;color:var(--text);background:transparent;outline:none"
-            oninput="calcSet()">
+            >
         </div>
         <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">пусто = как у одиночного</div>
       </div>
       <!-- Labor override -->
       <div>
-        <label style="font-size:0.68rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:0.3rem">Доработка сета, мин</label>
+        <label style="font-size:0.68rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;display:block;margin-bottom:0.3rem">Работа по заказу, мин</label>
         <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:6px;overflow:hidden">
           <input type="number" id="setLaborMin" value="" placeholder="авто" min="0" step="1"
             style="border:none;padding:0.5rem 0.75rem;width:100%;font-family:'DM Mono',monospace;font-size:0.95rem;color:var(--text);background:transparent;outline:none"
-            oninput="calcSet()">
+            >
           <span style="font-size:0.75rem;color:var(--muted);padding-right:0.75rem">мин</span>
         </div>
-        <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">пусто = мин одиночного × кол-во</div>
+        <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">пусто = один заказ · труд партии включён отдельно</div>
       </div>
       <!-- Shipping override -->
       <div>
@@ -810,12 +695,13 @@
           <span style="font-size:0.75rem;color:var(--muted);padding-left:0.75rem">€</span>
           <input type="number" id="setShipping" value="" placeholder="авто" min="0" step="0.1"
             style="border:none;padding:0.5rem 0.5rem;width:100%;font-family:'DM Mono',monospace;font-size:0.95rem;color:var(--text);background:transparent;outline:none"
-            oninput="calcSet()">
+            >
         </div>
         <div style="font-size:0.65rem;color:var(--muted);margin-top:0.2rem">пусто = как у одиночного (сет тяжелее — уточни!)</div>
       </div>
     </div>
 
+<p id="setWarning"></p>
     <!-- Results -->
     <div style="background:var(--bg);border-radius:8px;padding:1rem;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1rem" id="setResults">
       <div>
@@ -887,7 +773,7 @@
         <div>
           <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Прибыль с продажи</div>
           <div id="myProfit" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:#fff">—</div>
-          <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.1rem">после всех комиссий</div>
+          <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.1rem">по введённым ставкам</div>
         </div>
         <div>
           <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Маржа</div>
@@ -916,7 +802,7 @@
           </div>
           <div>
             <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Прибыль при скидке 20%</div>
-            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">если продашь по акции:</div>
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">если снизить введённую цену</div>
             <div id="myProfit20" style="font-family:'DM Mono',monospace;font-size:1.1rem;color:#fff">—</div>
             <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">вместо <span id="myProfitFull" style="color:rgba(255,255,255,0.5)">—</span></div>
           </div>
@@ -927,7 +813,7 @@
 
   <!-- FAIRE WHOLESALE BLOCK -->
   <div class="breakdown" style="background:#1a1f2e;border-color:#2d3550">
-    <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:1.2rem">Faire · Оптовые цены</div>
+    <div style="font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.35);margin-bottom:1.2rem">Faire · Опт до налогов</div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1.5rem;margin-bottom:1.25rem">
       <div>
@@ -936,19 +822,19 @@
         <div id="wholesaleSource" style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">≈ розница ÷ 2</div>
       </div>
       <div>
-        <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Прибыль (Faire 25%)</div>
+        <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Прибыль (новая марка)</div>
         <div id="wholesaleProfitNew" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2)">—</div>
         <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">первый год</div>
       </div>
       <div>
-        <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Прибыль (Faire 15%)</div>
+        <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Прибыль (постоянная марка)</div>
         <div id="wholesaleProfitReg" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2)">—</div>
         <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">постоянный бренд</div>
       </div>
       <div>
         <div style="font-size:0.68rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.3rem">Мин. оптовая цена</div>
         <div id="wholesaleMin" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:#fff">—</div>
-        <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">ниже нельзя (Faire 25%)</div>
+        <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">ниже нельзя (новая марка)</div>
       </div>
     </div>
 
@@ -1005,7 +891,7 @@
     <div class="breakdown" style="border-radius:0 0 12px 12px;border-top:none;margin-top:0">
 
     <div class="breakdown-row">
-      <span class="label">Пластик PLA</span>
+      <span class="label">Все пластики</span>
       <span class="amount" id="bMaterials">—</span>
     </div>
     <div class="breakdown-row">
@@ -1029,7 +915,7 @@
       <span class="amount" id="bListing">—</span>
     </div>
     <div class="breakdown-row">
-      <span class="label">Etsy transaction (6.5%)</span>
+      <span class="label">Etsy transaction</span>
       <span class="amount" id="bTransaction">—</span>
     </div>
     <div class="breakdown-row">
@@ -1037,9 +923,10 @@
       <span class="amount" id="bPayment">—</span>
     </div>
     <div class="breakdown-row">
-      <span class="label">Regulatory fee (0.25%)</span>
+      <span class="label">Regulatory fee</span>
       <span class="amount" id="bRegulatory">—</span>
     </div>
+<div class="breakdown-row"><span class="label">IVA в цене</span><span class="amount" id="bIva">—</span></div>
     <div class="breakdown-row">
       <span class="label">IRPF (на прибыль с продажи)</span>
       <span class="amount" id="bIrpf">—</span>
@@ -1098,7 +985,7 @@
           </div>
         </div>
         <div>
-          <div style="font-size:0.68rem;color:rgba(255,255,255,0.45);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Нужно Etsy продаж (без опта)</div>
+          <div style="font-size:0.68rem;color:rgba(255,255,255,0.45);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Нужно Etsy продаж с учётом опта</div>
           <div id="beUnits" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2)">—</div>
           <div style="font-size:0.65rem;color:rgba(255,255,255,0.35);margin-top:0.1rem">штук/мес чтобы покрыть фиксы</div>
         </div>
@@ -1115,83 +1002,63 @@
     </div>
   </div>
 
+</div>
   <div class="hint">
-    <strong>Логика калькулятора:</strong> Цена товара считается только из прямых затрат — материалы, труд, упаковка, комиссии Etsy. Cuota autónomo, реклама и подписки — фиксированные расходы, они не зависят от конкретного изделия. Блок «Точка окупаемости» показывает сколько продаж в месяц нужно чтобы эти фиксы покрылись из прибыли.
+  <strong>Прибыль Etsy</strong> рассчитана по введённым ставкам, с одной платой за листинг и одним фиксированным платежом на заказ. Сет считается одним листингом. Доставка включена в цену. IVA выделяется из цены, IRPF оценивается с положительной прибыли. Сверь ставки и плату за листинг в евро с выпиской. Дополнительные комиссии, включая Offsite Ads, и налоги на комиссии не включены. Фиксированные расходы учитываются отдельно. Для Faire показан сценарий до налогов.
   </div>
 
   <details style="margin-bottom:1.5rem">
     <summary style="cursor:pointer;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);padding:0.75rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:8px;list-style:none;display:flex;align-items:center;gap:0.5rem">
-      <span>⚙</span> Технические константы (не трогать)
+      <span>⚙</span> Комиссии Etsy и Faire
       <span style="margin-left:auto;font-size:0.65rem">▼</span>
     </summary>
     <div style="background:var(--card);border:1px solid var(--border);border-top:none;border-radius:0 0 8px 8px;padding:1.25rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
       <div class="field" style="margin-bottom:0">
-        <label>Мощность принтера</label>
-        <div class="input-wrap">
-          <input type="number" id="printerWatts" value="100" step="10" min="0" disabled>
-          <span class="unit">Вт</span>
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label>Тариф электричества</label>
-        <div class="input-wrap">
-          <input type="number" id="kwPrice" value="0.23" step="0.01" min="0" disabled>
-          <span class="unit">€/кВт</span>
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:0">
-        <label>Обслуживание принтера</label>
-        <div class="input-wrap">
-          <input type="number" id="maintPerHour" value="0.04" step="0.01" min="0" disabled>
-          <span class="unit">€/ч</span>
-        </div>
-      </div>
-      <div class="field" style="margin-bottom:0">
         <label>Transaction fee</label>
         <div class="input-wrap">
-          <input type="number" id="transactionPct" value="6.5" step="0.1" min="0" disabled>
+          <input type="number" id="transactionPct" value="6.5" step="0.1" min="0">
           <span class="unit">%</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Payment processing %</label>
         <div class="input-wrap">
-          <input type="number" id="paymentPct" value="4" step="0.1" min="0" disabled>
+          <input type="number" id="paymentPct" value="4" step="0.1" min="0">
           <span class="unit">%</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Payment processing фикс.</label>
         <div class="input-wrap">
-          <input type="number" id="paymentFixed" value="0.30" step="0.01" min="0" disabled>
+          <input type="number" id="paymentFixed" value="0.30" step="0.01" min="0">
           <span class="unit">€</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Listing fee</label>
         <div class="input-wrap">
-          <input type="number" id="listingFee" value="0.20" step="0.01" min="0" disabled>
+          <input type="number" id="listingFee" value="0.20" step="0.01" min="0">
           <span class="unit">€</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Regulatory fee (Испания)</label>
         <div class="input-wrap">
-          <input type="number" id="regulatoryPct" value="0.88" step="0.05" min="0" disabled>
+          <input type="number" id="regulatoryPct" value="0.88" step="0.05" min="0">
           <span class="unit">%</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Faire — новый бренд</label>
         <div class="input-wrap">
-          <input type="number" id="faireComm" value="25" step="1" min="0" disabled>
+          <input type="number" id="faireComm" value="25" step="1" min="0">
           <span class="unit">%</span>
         </div>
       </div>
       <div class="field" style="margin-bottom:0">
         <label>Faire — постоянный бренд</label>
         <div class="input-wrap">
-          <input type="number" id="faireCommReg" value="15" step="1" min="0" disabled>
+          <input type="number" id="faireCommReg" value="15" step="1" min="0">
           <span class="unit">%</span>
         </div>
       </div>
@@ -1228,7 +1095,7 @@
                 <input type="number" id="targetMargin" value="64" step="5" min="0" max="90">
                 <span class="unit">%</span>
               </div>
-              <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem">доля прибыли от цены</div>
+              <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem">доля от цены до IRPF</div>
             </div>
             <div class="field" style="margin-bottom:0">
               <label>Наценка Craftybase ×</label>
@@ -1241,7 +1108,7 @@
           </div>
 
           <div class="toggle-row">
-            <span class="toggle-label">IVA включён в цену (recargo)</span>
+            <span class="toggle-label">IVA включён в цену</span>
             <label class="toggle">
               <input type="checkbox" id="ivaToggle">
               <span class="slider"></span>
@@ -1274,31 +1141,11 @@
         <div class="card" style="border:none;padding:0">
           <div class="card-title">Комиссии Etsy</div>
           <div class="field">
-            <label>IRPF (% с чистой прибыли)</label>
+            <label>IRPF · оценка с прибыли, %</label>
             <div class="input-wrap">
               <input type="number" id="irpfPct" value="0" step="1" min="0">
               <span class="unit">%</span>
             </div>
-          </div>
-        </div>
-
-        <!-- Amortization -->
-        <div class="card" style="border:none;padding:0">
-          <div class="card-title">Амортизация принтера</div>
-          <div class="field">
-            <label>Стоимость принтера</label>
-            <div class="input-wrap">
-              <input type="number" id="printerCost" value="400" step="10" min="0" disabled>
-              <span class="unit">€</span>
-            </div>
-          </div>
-          <div class="field" style="margin-bottom:0">
-            <label>Ресурс принтера</label>
-            <div class="input-wrap">
-              <input type="number" id="printerHours" value="2000" step="100" min="1" disabled>
-              <span class="unit">ч</span>
-            </div>
-            <div style="font-size:0.68rem;color:var(--muted);margin-top:0.25rem" id="amortRate">€0.200/ч</div>
           </div>
         </div>
 
@@ -1316,10 +1163,10 @@
             </div>
           </div>
           <div class="field" style="margin-bottom:0">
-            <label>Etsy Ads / день</label>
+            <label>Etsy Ads / день в евро</label>
             <div class="input-wrap">
               <input type="number" id="adsDayBudget" value="3" step="0.5" min="0">
-              <span class="unit">$</span>
+              <span class="unit">€</span>
             </div>
           </div>
           <div class="field" style="margin-bottom:0">
@@ -1353,7 +1200,7 @@
           <div>
             <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem">Нужно выручки чтобы покрыть фиксы</div>
             <div id="breakEvenRevenue" style="font-family:'DM Mono',monospace;font-size:1.1rem;font-weight:700;color:var(--accent2)">—</div>
-            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.15rem">при рек. цене товара</div>
+            <div style="font-size:0.7rem;color:var(--muted);margin-top:0.15rem">при цене из блока окупаемости</div>
           </div>
         </div>
       </div>
@@ -1371,247 +1218,198 @@
     return '€' + n.toFixed(2);
   }
 
-  // ── Профили принтеров ─────────────────────────────────────────────
-  // watts — средняя мощность при печати; cost — цена принтера;
-  // hours — ресурс до износа (для амортизации); maint — обслуживание €/ч
-  // (сопла, пластины, смазка, ремни). U1: пик до 1150Вт, среднее ~150Вт;
-  // сопла фирменные стальные — обслуживание дороже.
-  const PRINTERS = {
-    a1: { label: 'Bambulab A1',  watts: 100, cost: 400, hours: 2000, maint: 0.04 },
-    u1: { label: 'Snapmaker U1', watts: 150, cost: 849, hours: 2000, maint: 0.08 }
+
+const machineFields = [
+  ['printerCost','Цена принтера, €'], ['printerHours','Часы списания, ч'],
+  ['maintPerHour','Обслуживание, €/ч'], ['kwPrice','Тариф, €/кВт·ч'],
+  ['printerWatts','Средние Вт · без замера кВт·ч']
+];
+const workFields = [
+  ['started','Начато изделий, шт','1'], ['accepted','Годных, шт','1'],
+  ['workMin','Труд на партию, мин'], ['rate','Оплата труда, €/ч'],
+  ['consumables','Расходники на партию, €','0'], ['orderMin','Труд на заказ, мин','0'],
+  ['packaging','Упаковка на заказ, €','0']
+];
+function field(parent, title, value='', type='number') {
+  const label = document.createElement('label');
+  label.textContent = title;
+  const input = document.createElement('input');
+  input.type = type;
+  if (type === 'number') { input.min = '0'; input.step = 'any'; }
+  input.value = value;
+  label.append(input);
+  parent.append(label);
+  return input;
+}
+for (const [id,title,v] of machineFields) field($('machineFields'),title,v).id=id;
+for (const [id,title,v] of workFields) field($('workFields'),title,v).id=id;
+
+const rowLabels = {
+  runs:['Пластина / попытка','Время, ч','Замер, кВт·ч'],
+  materials:['Материал / цвет','Расход, г','Цена, €/кг']
+};
+function addRow(group, values=[]) {
+  const box = $(group);
+  const row = document.createElement('div');
+  row.className = 'batch-entry';
+  rowLabels[group].forEach((title,i)=>field(row,title,values[i],i ? 'number':'text'));
+  const remove = document.createElement('button');
+  remove.type='button';
+  remove.textContent='Убрать';
+  remove.onclick=()=>{
+    row.remove();
+    box.querySelector('button').disabled = box.children.length === 1;
+    changed();
   };
-
-  function applyPrinter() {
-    const p = PRINTERS[$('printerSelect').value] || PRINTERS.a1;
-    $('printerWatts').value = p.watts;
-    $('printerCost').value  = p.cost;
-    $('printerHours').value = p.hours;
-    $('maintPerHour').value = p.maint;
-    const info = $('printerInfo');
-    if (info) info.textContent = p.watts + ' Вт · аморт. €' + (p.cost / p.hours).toFixed(2) + '/ч · обслуж. €' + p.maint.toFixed(2) + '/ч';
-    calc();
-    calcSet();
+  row.append(remove);
+  box.append(row);
+  box.querySelector('button').disabled = box.children.length === 1;
+}
+const inputs = Array.from(document.querySelectorAll('input[id]'));
+function fields() {
+  return Object.fromEntries(inputs.map(i=>[i.id, i.type==='checkbox' ? i.checked : i.value]));
+}
+const initial = fields();
+const prefix = 'meora.print.v2.';
+const memory = {};
+function storageWarning() {
+  $('storageError').textContent='Сохранение в браузере недоступно. Скопируй данные перед закрытием страницы.';
+}
+function read(key) {
+  if (key in memory) return memory[key];
+  try { return JSON.parse(localStorage.getItem(prefix+key)); }
+  catch { storageWarning(); return null; }
+}
+function write(key, data) {
+  memory[key]=data;
+  try { localStorage.setItem(prefix+key,JSON.stringify(data)); }
+  catch { storageWarning(); }
+}
+function rows(group) {
+  return Array.from($(group).children,row=>Array.from(row.querySelectorAll('input')));
+}
+function changed() {
+  const data={fields:fields()};
+  for (const group of Object.keys(rowLabels)) data[group]=rows(group).map(row=>row.map(i=>i.value));
+  write($('printerSelect').value,data);
+  refresh();
+}
+function applyPrinter() {
+  const id=$('printerSelect').value;
+  const data=read(id);
+  const defaults=id==='a1' ? {printerWatts:100,printerCost:400,printerHours:2000,maintPerHour:0.04,kwPrice:0.23} : {};
+  const values={...initial,...defaults,...data?.fields};
+  for (const el of inputs) {
+    if(el.type==='checkbox') el.checked=values[el.id]===true;
+    else el.value=values[el.id];
   }
-
-  // ── Multi-part logic ──────────────────────────────────────────────
-  let partCount = 0;
-
-  function addPart(grams = '', hours = '', items = 1, attempts = 1) {
-    partCount++;
-    const id = partCount;
-    const div = document.createElement('div');
-    div.id = 'part-' + id;
-    div.style.cssText = 'border:1px solid var(--border);border-radius:6px;padding:0.5rem 0.6rem;margin-bottom:0.4rem;position:relative';
-    div.innerHTML = `
-      <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:0.3rem;letter-spacing:0.05em">ЧАСТЬ ${id}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:0.3rem;align-items:center">
-        <div class="input-wrap" style="margin:0">
-          <input type="number" id="pg-${id}" value="${grams}" placeholder="г" step="1" min="0" style="border:none;padding:0.35rem 0.5rem;font-size:0.85rem;background:transparent;color:var(--text);outline:none;width:100%;font-family:'DM Mono',monospace" oninput="calc();calcSet()">
-          <span class="unit" style="font-size:0.7rem">г</span>
-        </div>
-        <div class="input-wrap" style="margin:0">
-          <input type="number" id="ph-${id}" value="${hours}" placeholder="ч" step="0.25" min="0" style="border:none;padding:0.35rem 0.5rem;font-size:0.85rem;background:transparent;color:var(--text);outline:none;width:100%;font-family:'DM Mono',monospace" oninput="calc();calcSet()">
-          <span class="unit" style="font-size:0.7rem">ч</span>
-        </div>
-        <div class="input-wrap" style="margin:0">
-          <input type="number" id="pi-${id}" value="${items}" placeholder="шт" step="1" min="1" style="border:none;padding:0.35rem 0.5rem;font-size:0.85rem;background:transparent;color:var(--text);outline:none;width:100%;font-family:'DM Mono',monospace" oninput="calc();calcSet()">
-          <span class="unit" style="font-size:0.7rem">шт</span>
-        </div>
-        <div class="input-wrap" style="margin:0;background:rgba(200,169,110,0.12);border-radius:4px">
-          <input type="number" id="pa-${id}" value="${attempts}" placeholder="1" step="1" min="1" style="border:none;padding:0.35rem 0.5rem;font-size:0.85rem;background:transparent;color:var(--accent);font-weight:500;outline:none;width:100%;font-family:'DM Mono',monospace" oninput="calc();calcSet()">
-          <span class="unit" style="font-size:0.7rem">×</span>
-        </div>
-        <button onclick="removePart(${id})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 0.2rem;line-height:1" title="удалить">×</button>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:0.3rem;margin-top:0.15rem;padding:0 0.1rem">
-        <div style="font-size:0.6rem;color:var(--muted);text-align:center">г пластика</div>
-        <div style="font-size:0.6rem;color:var(--muted);text-align:center">ч печати</div>
-        <div style="font-size:0.6rem;color:var(--muted);text-align:center">шт/пластина</div>
-        <div style="font-size:0.6rem;color:var(--accent2);text-align:center">попыток</div>
-        <div></div>
-      </div>
-    `;
-    document.getElementById('partsContainer').appendChild(div);
-    calc();
-    calcSet();
+  for(const group of Object.keys(rowLabels)) {
+    $(group).replaceChildren();
+    const saved=data?.[group];
+    if(Array.isArray(saved)&&saved.length&&saved.every(Array.isArray)) saved.forEach(r=>addRow(group,r));
+    else addRow(group);
   }
+  write('active',id);
+  refresh();
+}
 
-  function removePart(id) {
-    const el = document.getElementById('part-' + id);
-    if (el) el.remove();
-    calc();
+class InputError extends Error {}
+function number(id, positive=false) {
+  const el=typeof id==='string' ? $(id) : id;
+  const n=el.valueAsNumber;
+  if(!Number.isFinite(n)||n<0||(positive && n===0)) {
+    const title=el.closest('label')?.textContent || el.closest('.field')?.querySelector('label')?.textContent || el.id;
+    throw new InputError('Проверь поле «'+title+'». Нужно число '+(positive?'больше нуля.':'от нуля.'));
   }
-
-  function getMultiPartTotals() {
-    const spoolPrice = +$('plaSpoolPriceMulti').value || 0;
-    const printerWatts = +$('printerWatts').value || 100;
-    const kwPrice = +$('kwPrice').value || 0.23;
-    const printerCost  = +$('printerCost').value || 400;
-    const printerHours = Math.max(1, +$('printerHours').value || 5000);
-    const amortRate    = printerCost / printerHours;
-    const maintRate    = +$('maintPerHour').value || 0;
-    let totalPlaCost = 0, totalElecCost = 0;
-    let i = 1;
-    while (i <= partCount) {
-      const pgEl = document.getElementById('pg-' + i);
-      if (pgEl) {
-        const g = +pgEl.value || 0;
-        const h = +document.getElementById('ph-' + i).value || 0;
-        const items = Math.max(1, +document.getElementById('pi-' + i).value || 1);
-        const paEl = document.getElementById('pa-' + i);
-        const attempts = Math.max(1, +(paEl ? paEl.value : 1) || 1);
-        totalPlaCost += (g / 1000) * spoolPrice / items * attempts;
-        totalElecCost += ((printerWatts / 1000) * h / items * kwPrice
-                       + (amortRate + maintRate) * h / items) * attempts;
-      }
-      i++;
-    }
-    return { totalPlaCost, totalElecCost };
+  return n;
+}
+function batchCost() {
+  const amort=number('printerCost')/number('printerHours',true);
+  const service=number('maintPerHour');
+  const tariff=number('kwPrice');
+  let kwh=0, time=0, plastic=0;
+  for(const [,duration,energy] of rows('runs')) {
+    const h=number(duration,true);
+    time+=h;
+    kwh+=energy.value!=='' || energy.validity.badInput ? number(energy) : h*number('printerWatts',true)/1000;
   }
+  for(const [,grams,price] of rows('materials')) plastic+=number(grams)*number(price)/1000;
+  const started=number('started',true), good=number('accepted');
+  if(!Number.isSafeInteger(started)||!Number.isSafeInteger(good)||good>started)
+    throw new InputError('Введи целое число изделий. Годных не может быть больше, чем начато.');
+  const rate=number('rate');
+  const work=number('workMin')*rate/60;
+  const extras=number('consumables');
+  const machine=kwh*tariff+time*(amort+service);
+  const total=machine+plastic+work+extras;
+  if(!Number.isFinite(total)) throw new InputError('Слишком большие значения партии.');
+  $('batchTotal').textContent=fmt(total);
+  $('batchBreakdown').textContent='Брак '+(started-good)+' из '+started+' · пластик '+fmt(plastic)
+    +' · энергия '+kwh.toFixed(3)+' кВт·ч ('+fmt(kwh*tariff)+') · амортизация '+fmt(amort*time)
+    +' · обслуживание '+fmt(service*time)+' · труд '+fmt(work)+' · расходники '+fmt(extras);
+  if(!good) throw new InputError('Нет годных изделий. Расходы на пробу сохранены в расчёте партии. Цена за штуку и прибыль не определены.');
+  $('unitTotal').textContent=fmt(total/good);
+  return {unit:total/good,plaCost:plastic/good,elecCost:machine/good,consumables:extras/good,
+          productionLabor:work/good,rate,orderMin:number('orderMin'),packaging:number('packaging')};
+}
 
-  // Toggle multi-part mode
-  document.addEventListener('DOMContentLoaded', () => {
-    $('multiPartToggle').addEventListener('change', function() {
-      const on = this.checked;
-      $('singlePartFields').style.display = on ? 'none' : 'block';
-      $('multiPartFields').style.display  = on ? 'block' : 'none';
-      $('singleElecFields').style.display = on ? 'none' : 'block';
-      $('multiElecNote').style.display    = on ? 'block' : 'none';
-      // Add first 2 parts by default when enabling
-      if (on && partCount === 0) { addPart(); addPart(); }
-      calc();
-    });
+// Same listing and fixed payment fee once per order, including sets.
+function terms() {
+  const iva=$('ivaToggle').checked ? number('ivaPct')/100 : 0;
+  const tx=number('transactionPct')/100, pay=number('paymentPct')/100, reg=number('regulatoryPct')/100;
+  const vat=iva/(1+iva), irpf=number('irpfPct')/100;
+  const keep=1-tx-pay-reg-vat;
+  const margin=number('targetMargin')/100;
+  if(keep-margin<1e-10 || irpf>1)
+    throw new InputError('Проверь ставки и маржу в настройках ниже. Сумма маржи, комиссий и доли IVA должна быть меньше 100%.');
+  return {tx,pay,reg,vat,irpf,keep,margin,fixed:number('paymentFixed'),listing:number('listingFee')};
+}
+function quote(cost,f) {
+  return (cost+f.listing+f.fixed)/(f.keep-f.margin);
+}
+function earnings(price,cost,f) {
+  const gross=price*f.keep-f.fixed-f.listing-cost;
+  const tax=Math.max(0,gross)*f.irpf;
+  return {net:gross-tax,tax};
+}
+function refresh() {
+  $('saleResults').hidden=true;
+  $('ivaField').style.display=$('ivaToggle').checked?'block':'none';
+  for(const id of ['fixedTotal','breakEvenRevenue','batchTotal','unitTotal']) $(id).textContent='—';
+  $('batchBreakdown').textContent='';
+  try {
+    const b=batchCost(), f=terms();
+    number('shipping');
+    if (number('faireComm')+number('wholesaleMargin')>=100 || number('faireCommReg')>=100)
+      throw new InputError('Уменьши комиссию Faire или оптовую маржу в настройках ниже.');
+    $('warning').textContent=b.rate===0?'Ставка труда нулевая. Работа исключена из стоимости.':'';
+    const recommended=calc(b,f);
+    calcSet(b,f,recommended);
+    $('saleResults').hidden=false;
+  } catch(err) {
+    if(!(err instanceof InputError)) throw err;
+    $('warning').textContent=err.message;
+  }
+}
 
-    // Show PWA hint on iOS Safari if not already installed
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.navigator.standalone === true;
-    const hintDismissed = sessionStorage.getItem('pwaHintDismissed');
-    if (isIOS && !isStandalone && !hintDismissed) {
-      setTimeout(() => {
-        const hint = $('pwaHint');
-        if (hint) {
-          hint.classList.add('show');
-          hint.querySelector('button').addEventListener('click', () => {
-            sessionStorage.setItem('pwaHintDismissed', '1');
-          });
-        }
-      }, 2000);
-    }
-  });
-  // ─────────────────────────────────────────────────────────────────
-
-  let lastRecPrice = 0;
-  let lastRecListing = 0;
-  let lastDirectCosts = 0;
-
-  function calc() {
-    // PLA + Electricity: single or multi-part
-    const isMulti = $('multiPartToggle').checked;
-    const printAttempts = Math.max(1, +($('printAttempts') ? $('printAttempts').value : 1) || 1);
-    const defectMult = printAttempts * (1 + ((+$('defectPct').value || 0) / 100));
-    let plaCost, elecCost;
-    if (isMulti) {
-      // В режиме нескольких частей брак задаётся полем «× попыток» у каждой детали,
-      // поэтому общий defectMult здесь не применяется (иначе двойной учёт).
-      const t = getMultiPartTotals();
-      plaCost  = t.totalPlaCost;
-      elecCost = t.totalElecCost;
-    } else {
-      const plaGrams      = +$('plaGrams').value || 0;
-      const plaSpoolPrice = +$('plaSpoolPrice').value || 0;
-      const itemsPerPlate = Math.max(1, +$('itemsPerPlate').value || 1);
-      plaCost  = (plaGrams / 1000) * plaSpoolPrice / itemsPerPlate * defectMult;
-      const printHours   = +$('printHours').value || 0;
-      const printerWatts = +$('printerWatts').value || 0;
-      const kwPrice      = +$('kwPrice').value || 0;
-      const printerCost  = +$('printerCost').value || 400;
-      const printerHours = Math.max(1, +$('printerHours').value || 5000);
-      const amortRate    = printerCost / printerHours;
-      const maintRate    = +$('maintPerHour').value || 0;
-      elecCost = ((printerWatts / 1000) * (printHours / itemsPerPlate) * kwPrice
-               + (amortRate + maintRate) * (printHours / itemsPerPlate)) * defectMult;
-    }
-
-    // Other direct costs
-    const consumables  = +$('consumables').value || 0;
-    const packaging    = +$('packaging').value || 0;
-    const hours        = +$('hours').value || 0;
-    const rate         = +$('rate').value || 0;
-    const labor        = hours * rate;
-    const listing      = +$('listingFee').value || 0;
-    const shipping     = +$('shipping').value || 0;
-
-    // Update material sub-displays
-    $('plaCalc').textContent        = fmt(plaCost);
-    $('elecCalc').textContent       = fmt(elecCost);
-    // Update amort rate hint
-    const pCost = +$('printerCost').value || 400;
-    const pHrs  = Math.max(1, +$('printerHours').value || 5000);
-    const amEl  = document.getElementById('amortRate');
-    if (amEl) amEl.textContent = '€' + (pCost/pHrs).toFixed(3) + '/ч';
-    $('materialsTotal').textContent = fmt(plaCost + elecCost + consumables + packaging);
-    $('laborCalc').textContent      = fmt(labor);
-
-    // Etsy fee rates
-    const txPct   = (+$('transactionPct').value || 0) / 100;
-    const pymtPct = (+$('paymentPct').value || 0) / 100;
-    const pymtFix = +$('paymentFixed').value || 0;
-    const regPct  = (+$('regulatoryPct').value || 0) / 100;
-    const irpfPct = (+$('irpfPct').value || 0) / 100;
-    const targetM = (+$('targetMargin').value || 0) / 100;
-    const useIva  = $('ivaToggle').checked;
-    const ivaPct  = useIva ? (+$('ivaPct').value || 0) / 100 : 0;
-    // IVA включён в цену => доля IVA от цены = iva/(1+iva), напр. 21% -> 17.355% (формула 21/121)
-    const ivaShare = ivaPct > 0 ? ivaPct / (1 + ivaPct) : 0;
-
-    // Direct per-unit costs ONLY (no cuota, no overhead, no ads)
-    const directCosts = plaCost + elecCost + consumables + packaging + labor + listing + shipping;
-
-    // Solve for min price: P*(1 - fees%) = directCosts + pymtFix
-    const priceDep = txPct + pymtPct + regPct + ivaShare;
-
-    // Guard: if fees alone >= 100%, or fees + margin >= 100% — impossible
-    const denomMin = 1 - priceDep;
-    const denomRec = 1 - priceDep - targetM;
-
-    if (denomMin <= 0 || denomRec <= 0) {
-      const msg = denomMin <= 0
-        ? 'Комиссии Etsy превышают 100% — проверь % полей'
-        : `Маржа ${(targetM*100).toFixed(0)}% + комиссии ${(priceDep*100).toFixed(1)}% = ${((targetM+priceDep)*100).toFixed(1)}% — больше 100%, цена не вычисляется`;
-      ['recPrice','recPayAfter','minPrice','netProfit','price15','price20','profit20','launchPrice','launchProfit',
-       'markupDiff','wholesalePrice','wholesaleMin','wholesaleProfitNew','wholesaleProfitReg',
-       'w2min','w2rec','w2retailMin','w2retailRec'].forEach(id => {
-        const el = $(id); if (el) el.textContent = '—';
-      });
-      $('recPrice').textContent = '⚠ Ошибка';
-      $('minPrice').textContent = msg;
-      $('minPrice').style.fontSize = '0.75rem';
-      return;
-    }
-    $('minPrice').style.fontSize = '';
-
-    const minPrice = (directCosts + pymtFix) / denomMin;
-    const recPrice = (directCosts + pymtFix) / denomRec;
-    const recListing = recPrice / 0.80; // цена листинга с запасом под скидку 20%
-    lastRecPrice = recPrice;
-    lastRecListing = recListing;
-    lastDirectCosts = directCosts;
-
-    // Fees at rec price
-    const txRec   = recPrice * txPct;
-    const pymtRec = recPrice * pymtPct + pymtFix;
-    const regRec  = recPrice * regPct;
-    const totalFeesRec = txRec + pymtRec + regRec;
-    const ivaRec       = recPrice * ivaShare;
-    const grossProfit  = recPrice - totalFeesRec - ivaRec - directCosts;
-    const irpfAmt      = grossProfit > 0 ? grossProfit * irpfPct : 0;
-    const netProfit    = grossProfit - irpfAmt;
+function calc(b,f) {
+  const {plaCost,elecCost,consumables,packaging,rate}=b;
+  const labor=b.productionLabor+b.orderMin*rate/60;
+  const shipping=number('shipping');
+  const directCosts=b.unit+b.orderMin*rate/60+packaging+shipping;
+  const listing=f.listing;
+  const minPrice=(directCosts+listing+f.fixed)/f.keep;
+  const recPrice=quote(directCosts,f);
+  const recListing=recPrice/0.80;
+  const txRec=recPrice*f.tx, pymtRec=recPrice*f.pay+f.fixed, regRec=recPrice*f.reg;
+  const {net:netProfit,tax:irpfAmt}=earnings(recPrice,directCosts,f);
+  $('bIva').textContent=fmt(recPrice*f.vat);
     const realMargin   = recPrice > 0 ? (netProfit / recPrice) * 100 : 0;
 
     // Fixed monthly costs (separate block)
     const cuotaMonth   = +$('cuotaMonth').value || 0;
-    const adsDayUSD    = +$('adsDayBudget').value || 0;
-    const adsMonth     = adsDayUSD * 30;
+    const adsDayEUR    = +$('adsDayBudget').value || 0;
+    const adsMonth     = adsDayEUR * 30;
     const overheadMonth= +$('overhead').value || 0;
     const patreonMonth = +$('patreon').value || 0;
     const etsyPlus     = +$('etsyPlus').value || 0;
@@ -1626,21 +1424,13 @@
     // Discount prices: to give X% off and still sell at recPrice,
     // the listing price must be recPrice / (1 - discount)
     const listingFor15 = recPrice / 0.85;
-    const listingFor20 = recPrice / 0.75;
+    const listingFor25 = recPrice / 0.75;
     $('price15').textContent = fmt(listingFor15);
-    $('price20').textContent = fmt(listingFor20);
+    $('price20').textContent = fmt(listingFor25);
     $('after15').textContent = fmt(recPrice);
     $('after20').textContent = fmt(recPrice);
 
-    // Profit if buyer gets 20% off (they pay recPrice * 0.8, but our costs stay same)
-    const salePrice20 = recListing; // полная цена листинга (без скидки)
-    const txSale20    = salePrice20 * txPct;
-    const pymtSale20  = salePrice20 * pymtPct + pymtFix;
-    const regSale20   = salePrice20 * regPct;
-    const ivaSale20   = salePrice20 * ivaShare;
-    const grossSale20 = salePrice20 - txSale20 - pymtSale20 - regSale20 - ivaSale20 - directCosts;
-    const irpfSale20  = grossSale20 > 0 ? grossSale20 * irpfPct : 0;
-    const netSale20   = grossSale20 - irpfSale20;
+  const netSale20=earnings(recListing,directCosts,f).net;
     $('profit20').textContent = fmt(netSale20);
     const warn20 = $('profit20warn');
     if (netSale20 < 0) {
@@ -1657,20 +1447,14 @@
 
     // Launch price (min × 1.15)
     const launchPrice = minPrice * 1.15;
-    const txLaunch    = launchPrice * txPct;
-    const pymtLaunch  = launchPrice * pymtPct + pymtFix;
-    const regLaunch   = launchPrice * regPct;
-    const ivaLaunch   = launchPrice * ivaShare;
-    const grossLaunch = launchPrice - txLaunch - pymtLaunch - regLaunch - ivaLaunch - directCosts;
-    const irpfLaunch  = grossLaunch > 0 ? grossLaunch * irpfPct : 0;
-    const netLaunch   = grossLaunch - irpfLaunch;
+  const netLaunch=earnings(launchPrice,directCosts,f).net;
     $('launchPrice').textContent  = fmt(launchPrice);
     $('launchProfit').textContent = fmt(netLaunch);
     $('bMaterials').textContent    = fmt(plaCost);
     $('bElec').textContent         = fmt(elecCost);
     $('bConsumables').textContent  = fmt(consumables);
     $('bPackaging').textContent    = fmt(packaging);
-    $('bLabor').textContent        = fmt(labor) + ` (${hours}h × €${rate})`;
+  $('bLabor').textContent=fmt(labor);
     $('bListing').textContent      = fmt(listing);
     $('bTransaction').textContent  = fmt(txRec);
     $('bPayment').textContent      = fmt(pymtRec);
@@ -1695,14 +1479,14 @@
     $('markupDiff').style.color  = markupDiff >= 0 ? 'var(--accent2)' : '#ff9999';
 
     // Faire wholesale prices
-    const faireCommNew = (+$('faireComm').value || 25) / 100;
-    const faireCommReg = (+$('faireCommReg').value || 15) / 100;
+    const faireCommNew = number('faireComm') / 100;
+    const faireCommReg = number('faireCommReg') / 100;
     // Use manually entered price if available, otherwise recommended price
     const myPriceVal = +$('myPrice').value || 0;
     const retailForFaire = myPriceVal > 0 ? myPriceVal : recPrice;
     // Traditional rule: wholesale = retail / 2
     const wholesalePrice = retailForFaire / 2;
-    // Min wholesale so we break even after Faire 25% commission
+    // Min wholesale so we break even after комиссию Faire commission
     const wholesaleMin = directCosts / (1 - faireCommNew);
     const profitWholesaleNew = wholesalePrice * (1 - faireCommNew) - directCosts;
     const profitWholesaleReg = wholesalePrice * (1 - faireCommReg) - directCosts;
@@ -1726,7 +1510,7 @@
     if (wholesalePrice < wholesaleMin) {
       fw.style.display = 'block';
       fw.style.color   = '#ff9999';
-      fw.textContent   = `⚠ Розничная цена слишком низкая — оптовая (розница ÷ 2) не покроет себестоимость + Faire 25%. Нужна мин. оптовая: ${fmt(wholesaleMin)}`;
+      fw.textContent   = `⚠ Розничная цена слишком низкая — оптовая (розница ÷ 2) не покроет себестоимость + комиссию Faire. Нужна мин. оптовая: ${fmt(wholesaleMin)}`;
     } else {
       fw.style.display = 'none';
     }
@@ -1735,7 +1519,7 @@
     // Min wholesale: covers directCosts after Faire commission, zero profit
     const w2min     = directCosts / (1 - faireCommNew);
     // Rec wholesale: covers directCosts + desired wholesale margin after Faire
-    const wMargin   = (+$('wholesaleMargin').value || 20) / 100;
+    const wMargin   = number('wholesaleMargin') / 100;
     const w2rec     = directCosts / (1 - faireCommNew - wMargin);
     // Retail = wholesale × 2
     const w2retailMin = w2min * 2;
@@ -1765,13 +1549,7 @@
     const etsyPriceForBE = myPriceVal2 > 0 ? myPriceVal2 : recPrice;
 
     // Recalculate Etsy profit per unit at chosen price
-    const txBE    = etsyPriceForBE * txPct;
-    const pymtBE  = etsyPriceForBE * pymtPct + pymtFix;
-    const regBE   = etsyPriceForBE * regPct;
-    const ivaBE   = etsyPriceForBE * ivaShare;
-    const grossBE = etsyPriceForBE - txBE - pymtBE - regBE - ivaBE - directCosts;
-    const irpfBE  = grossBE > 0 ? grossBE * irpfPct : 0;
-    const netProfitBE = grossBE - irpfBE;
+  const netProfitBE=earnings(etsyPriceForBE,directCosts,f).net;
 
     // Faire: use myPrice/2 if myPrice filled, else w2rec
     const fairePriceForBE = myPriceVal2 > 0 ? myPriceVal2 / 2 : w2rec;
@@ -1798,7 +1576,7 @@
     $('beCovered').textContent        = fmt(Math.min(totalCovered, totalFixed));
     $('beFixedSmall').textContent     = fmt(totalFixed);
     const beUnitsForRevenue = netProfitBE > 0 ? Math.ceil(Math.max(0, fixedAfterFaire) / netProfitBE) : 0;
-    $('breakEvenRevenue').textContent = fmt(etsyPriceForBE * beUnitsForRevenue);
+  $('breakEvenRevenue').textContent = Number.isFinite(beUnits) ? fmt(etsyPriceForBE * beUnitsForRevenue) : '—';
 
     // Update subtitles to show which price is used
     const priceLabel = myPriceVal2 > 0 ? `моя цена ${fmt(myPriceVal2)}` : `рек. цена ${fmt(recPrice)}`;
@@ -1818,39 +1596,20 @@
       beSt.innerHTML = `✗ Не хватает <strong style="color:#fff">${fmt(gap)}</strong> · нужно ещё <strong style="color:var(--accent2)">${beUnits} шт Etsy</strong>${faireSalesNow > 0 ? ` (с учётом ${faireSalesNow} шт Faire)` : ''}`;
       beSt.style.color = 'rgba(255,180,0,0.9)';
     }
-    calcMyPrice();
-  }
+  calcMyPrice(directCosts,f,recListing);
+  return recPrice;
+}
 
-  // IVA toggle
-  $('ivaToggle').addEventListener('change', () => {
-    $('ivaField').style.display = $('ivaToggle').checked ? 'block' : 'none';
-    calc();
-  });
-
-  // My price block
-  function calcMyPrice() {
+function calcMyPrice(directCosts,f,lastRecListing) {
     const p = parseFloat($('myPrice').value);
     if (!p || p <= 0) {
-      ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20'].forEach(id => $(id).textContent = '—');
-      ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20'].forEach(id => $(id).style.color = '');
+      ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20','myListing15','myListing20','myProfitFull'].forEach(id => $(id).textContent = '—');
+      ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20','myListing15','myListing20','myProfitFull'].forEach(id => $(id).style.color = '');
       $('myPriceStatus').style.display = 'none';
       return;
     }
 
-    const txPct   = (+$('transactionPct').value || 0) / 100;
-    const pymtPct = (+$('paymentPct').value || 0) / 100;
-    const pymtFix = +$('paymentFixed').value || 0;
-    const regPct  = (+$('regulatoryPct').value || 0) / 100;
-    const irpfPct = (+$('irpfPct').value || 0) / 100;
-
-    const directCosts = lastDirectCosts;
-
-    const tx    = p * txPct;
-    const pymt  = p * pymtPct + pymtFix;
-    const reg   = p * regPct;
-    const gross = p - tx - pymt - reg - directCosts;
-    const irpf  = gross > 0 ? gross * irpfPct : 0;
-    const net   = gross - irpf;
+  const net=earnings(p,directCosts,f).net;
     const margin = p > 0 ? (net / p * 100) : 0;
 
     $('myProfit').textContent = fmt(net);
@@ -1869,14 +1628,12 @@
     $('myListing20').textContent = fmt(p / 0.80);
 
     const p20   = p * 0.80;
-    const net20 = p20 - p20*txPct - (p20*pymtPct+pymtFix) - p20*regPct - directCosts;
-    const net20f = net20 - (net20 > 0 ? net20*irpfPct : 0);
+  const net20f=earnings(p20,directCosts,f).net;
     $('myProfit20').textContent = fmt(net20f);
     $('myProfit20').style.color = net20f >= 0 ? 'rgba(255,255,255,0.7)' : '#ff9999';
     $('myProfitFull').textContent = fmt(net);
 
     const st = $('myPriceStatus');
-    const minP = lastDirectCosts > 0 ? lastDirectCosts / (1 - 0.108) : 0; // approx
     st.style.display = 'block';
     if (net < 0) {
       st.innerHTML = `⚠ Продажа в убыток — прибыль ${fmt(net)}`;
@@ -1889,88 +1646,19 @@
       st.style.color = '#4ade80';
     }
   }
-
-  $('myPrice').addEventListener('input', () => { calcMyPrice(); calc(); });
-
-  function calcSet() {
-    const qty = +$('setQty').value || 1;
-
-    // Read raw inputs using correct IDs
-    const plaGrams   = +$('plaGrams').value      || 0;
-    const plaPrice   = +$('plaSpoolPrice').value  || 23;
-    const printHours = +$('printHours').value     || 0;
-    const laborHours = +$('hours').value          || 0.25;
-    const laborRate  = +$('rate').value           || 0;
-    const packaging  = +$('packaging').value      || 3;
-    const extras     = +$('consumables').value    || 0;
-
-    // Per-unit core costs: single or multi-part
-    const printAttempts2 = Math.max(1, +($('printAttempts') ? $('printAttempts').value : 1) || 1);
-    const defectMult2 = printAttempts2 * (1 + ((+$('defectPct').value || 0) / 100));
-    let matCost, elecCost;
-    if ($('multiPartToggle').checked) {
-      // Брак учтён в полях «× попыток» по каждой детали
-      const t = getMultiPartTotals();
-      matCost  = t.totalPlaCost;
-      elecCost = t.totalElecCost;
-    } else {
-      const printerWatts  = +$('printerWatts').value || 100;
-      const kwPrice       = +$('kwPrice').value      || 0.23;
-      const printerCost   = +$('printerCost').value  || 400;
-      const printerHours2 = Math.max(1, +$('printerHours').value || 5000);
-      const amortRate2    = printerCost / printerHours2;
-      const maintRate2    = +$('maintPerHour').value || 0;
-      const itemsPerPlate = Math.max(1, +$('itemsPerPlate').value || 1);
-      matCost  = plaGrams / 1000 * plaPrice / itemsPerPlate * defectMult2;
-      elecCost = ((printerWatts / 1000) * (printHours / itemsPerPlate) * kwPrice
-               + (amortRate2 + maintRate2) * (printHours / itemsPerPlate)) * defectMult2;
-    }
-    const unitCoreCost = matCost + elecCost + extras;
-
-    // Set-level packaging: one box for whole set (override or single packaging value)
-    const setPackagingVal = $('setPackaging').value !== '' ? +$('setPackaging').value : packaging;
-
-    // Set-level labor: override (in minutes) or per-unit hours × qty
-    const singleLaborCost = laborHours * laborRate;
-    let setLaborCost;
-    if ($('setLaborMin').value !== '') {
-      setLaborCost = (+$('setLaborMin').value / 60) * laborRate;
-    } else {
-      setLaborCost = singleLaborCost * qty;
-    }
-
-    // Set-level shipping: one shipment for whole set (override or single shipping value)
-    const singleShipping = +$('shipping').value || 0;
-    const setShippingVal = $('setShipping').value !== '' ? +$('setShipping').value : singleShipping;
-
-    // Total set cost: materials × qty + one packaging + labor + one shipment
-    const setTotalCost = unitCoreCost * qty + setPackagingVal + setLaborCost + setShippingVal;
-
-    // Fee constants (correct IDs)
-    const txPct    = (+$('transactionPct').value  || 6.5)  / 100;
-    const pymtPct  = (+$('paymentPct').value      || 4)    / 100;
-    const pymtFix  = +$('paymentFixed').value     || 0.30;
-    const regPct   = (+$('regulatoryPct').value   || 0.88) / 100;
-    const listFee  = +$('listingFee').value       || 0.20;
-    const markupPct = (+$('targetMargin').value   || 64)   / 100;
-    const irpfPct  = (+$('irpfPct').value         || 0)    / 100;
-    const useIvaSet = $('ivaToggle').checked;
-    const ivaPctSet = useIvaSet ? (+$('ivaPct').value || 0) / 100 : 0;
-    const ivaShareSet = ivaPctSet > 0 ? ivaPctSet / (1 + ivaPctSet) : 0;
-
-    // Gross margin needed to cover fees + IVA + markup
-    const denominator = 1 - txPct - pymtPct - regPct - ivaShareSet - markupPct;
-    const setRecPrice = denominator > 0 ? (setTotalCost + listFee + pymtFix) / denominator : 0;
-
-    // Net profit at set price
-    const tx   = setRecPrice * txPct;
-    const pymt = setRecPrice * pymtPct + pymtFix;
-    const reg  = setRecPrice * regPct;
-    const ivaSet = setRecPrice * ivaShareSet;
-    const gross = setRecPrice - tx - pymt - reg - ivaSet - setTotalCost;
-    const irpf  = gross > 0 ? gross * irpfPct : 0;
-    const setNetProfit = gross - irpf;
-
+function calcSet(b,fees,lastRecPrice) {
+  const qty=$('setQty').valueAsNumber;
+  const invalid=!Number.isSafeInteger(qty)||qty<1||['setPackaging','setLaborMin','setShipping'].some(id=>
+    $(id).validity.badInput || ($(id).value!=='' && (!Number.isFinite($(id).valueAsNumber) || $(id).valueAsNumber<0)));
+  $('setResults').hidden=invalid;
+  $('setDiscountBlock').hidden=invalid;
+  $('setWarning').textContent=invalid?'Проверь количество (целое от 1) и расходы сета.':'';
+  if(invalid) return;
+  const override=(id,fallback)=>$(id).value===''?fallback:number(id);
+  const setTotalCost=b.unit*qty+override('setPackaging',b.packaging)
+    +override('setLaborMin',b.orderMin)*b.rate/60+override('setShipping',number('shipping'));
+  const setRecPrice=quote(setTotalCost,fees);
+  const setNetProfit=earnings(setRecPrice,setTotalCost,fees).net;
     // Single item price for comparison: myPrice if filled, else recPrice
     const myPriceVal = +$('myPrice').value || 0;
     const singlePrice = myPriceVal > 0 ? myPriceVal : (lastRecPrice || 0);
@@ -2014,21 +1702,41 @@
     $('setListing25').textContent = f(setRecPrice / 0.75);
     $('setAfter25').textContent   = `покупатель платит ${f(setRecPrice)}`;
   }
+$('freshBatch').onclick=()=>{
+  if (!confirm('Заменить последнюю партию выбранного принтера? Расходы заказа, своя цена и данные набора также очистятся. Ставки, комиссии и профиль принтера сохранятся.')) return;
+  for (const id of ['job','started','accepted','workMin','consumables','orderMin','packaging',
+                     'shipping','myPrice','setQty','setPackaging','setLaborMin','setShipping']) $(id).value=initial[id];
+  for (const group of Object.keys(rowLabels)) {
+    $(group).replaceChildren();
+    addRow(group);
+  }
+  changed();
+};
+$('addMaterial').onclick=()=>{addRow('materials');changed();};
+$('addRun').onclick=()=>{addRow('runs');changed();};
+document.addEventListener('input',e=>{ if(e.target.matches('input')) changed(); });
+$('printerSelect').addEventListener('change',applyPrinter);
+const active=read('active');
+if(['a1','x2d','u1'].includes(active)) $('printerSelect').value=active;
+applyPrinter();
 
-  // Auto-recalc on any input
-  document.querySelectorAll('input[type="number"]').forEach(el => {
-    el.addEventListener('input', calc);
+document.addEventListener('DOMContentLoaded',()=>{
+    // Show PWA hint on iOS Safari if not already installed
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.navigator.standalone === true;
+    const hintDismissed = read('hint');
+    if (isIOS && !isStandalone && !hintDismissed) {
+      setTimeout(() => {
+        const hint = $('pwaHint');
+        if (hint) {
+          hint.classList.add('show');
+          hint.querySelector('button').addEventListener('click', () => {
+            write('hint',true);
+          });
+        }
+      }, 2000);
+    }
   });
-
-  // Also recalc set when main inputs change
-  document.querySelectorAll('input[type="number"]').forEach(el => {
-    el.addEventListener('input', calcSet);
-  });
-
-  // Init
-  $('printerSelect').addEventListener('change', applyPrinter);
-  applyPrinter(); // выставляет константы принтера и запускает calc()+calcSet()
-
 </script>
 <!-- PWA Setup -->
 <script>
