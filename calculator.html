@@ -555,21 +555,118 @@
     #prices small {font-size:.73rem}
   }
 </style>
+<style>
+  #etsy .topline {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #etsy label,#etsy input,#etsy select,#simpleCalc button {font-family:system-ui,sans-serif}
+  #etsy label {color:#41584c;font-size:.85rem}
+  #etsy input,#etsy select {background:#fff;min-height:42px}
+  #simpleCalc {font-family:system-ui,sans-serif;color:#213c32}
+  #simpleCalc h2 {margin:1.15rem 0 .5rem}
+  #etsy .piece {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:9px;align-items:end;margin:.7rem 0}
+  #etsy .piece:only-child {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #etsy .piece:only-child button,#etsy .piece:only-child strong {display:none}
+  .piece strong {grid-column:1/-1;font-size:.83rem}
+  #simpleCalc button {cursor:pointer;border:1px solid #a7b9a9;background:#eef4ed;border-radius:8px;color:#264e3b;min-height:40px;padding:0 .9rem;font-size:.88rem}
+  #simpleCalc .piece button {background:white;color:#9c382a;font-size:1.3rem;padding:0 .65rem}
+  .pack-line {display:grid;grid-template-columns:minmax(0,1fr) 65px auto;gap:6px;align-items:end;margin:.7rem 0}
+  #pricePickers select {max-width:100%;text-overflow:ellipsis}
+  #simpleCalc .pack-line button {padding:0 .6rem}
+  #etsy .lastInputs {display:flex;gap:12px;align-items:end;justify-content:space-between}
+  #etsy .lastInputs label {width:49%}
+  #simpleCalc details {border-top:1px solid var(--border);padding:.65rem 0}
+  #simpleCalc summary {color:var(--accent);font-size:.91rem;cursor:pointer;font-weight:600}
+  #simpleCalc details[open]>summary {margin-bottom:.8rem}
+  #simpleStatus {color:#944323}
+  #etsy #simpleCostText {font-size:.92rem;margin:1rem 0 .55rem}
+  .offers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#244c3e;border-radius:12px;overflow:hidden}
+  .offers div {padding:.85rem 1rem;color:#fff;font-size:.89rem}
+  .offers div+div {background:#e6efe8;color:#214c3b}
+  .offers strong {display:block;margin:.12rem 0;font-size:clamp(1.28rem,4vw,1.85rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .offers small {display:block;font-size:.82rem}
+  #etsy #assumptions {font-size:.78rem;color:#53695b}
+  #etsy #simpleSettings input[type=checkbox] {min-height:0;width:auto}
+  header {margin-bottom:1.2rem}
+  @media(max-width:500px) {
+    #etsy .topline {gap:.5rem}
+    #etsy .topline select {font-size:.84rem;padding:.3rem}
+    #etsy #addPiece {padding:0 .45rem;font-size:.8rem}
+    .offers div {padding:.7rem .52rem;font-size:.81rem}
+    .offers small {font-size:.73rem}
+  }
+</style>
 <section class="card" id="etsy">
-  <h2>Цена на Etsy · 1, 2 и 3 штуки</h2>
-  <div class="pair">
-        <label>Профиль · сохранение в браузере
+<div class="topline"><label>Принтер
       <select id="printerSelect">
         <option value="x2d">Bambu Lab X2D</option>
         <option value="u1">Snapmaker U1</option>
         <option value="a1">Bambu Lab A1 · архив</option>
       </select>
     </label>
-    <label>Себестоимость
-      <select id="costMode"><option value="manual">Ввести сумму за штуку</option><option value="batch">Из партии 3D-печати</option></select>
+<label>Расчёт
+  <select id="costMode">
+    <option value="simple">Граммы и часы</option>
+    <option value="batch">Партия</option>
+    <option value="manual">Готовая сумма</option>
+  </select>
     </label>
   </div>
   <p id="storageError" role="status"></p>
+  <div id="simpleCalc">
+    <h2>На одно изделие</h2>
+    <div id="pieces"></div>
+    <div class="lastInputs">
+      <button id="addPiece" type="button">+ Добавить деталь</button>
+      <label>Упаковка, €<input id="piecePack" type="text" inputmode="decimal" value="3"></label>
+    </div>
+    <p id="simpleStatus" role="status"></p>
+    <div id="simpleAnswer" aria-live="polite">
+      <p id="simpleCostText"></p>
+      <div class="offers">
+        <div>Цена на Etsy<strong id="simpleFull">—</strong><small id="fullProfit"></small></div>
+        <div>Со скидкой 20%<strong id="simpleSale">—</strong><small id="saleProfit"></small></div>
+      </div>
+    </div>
+    <p id="assumptions"></p>
+    <details id="morePrices"><summary>Цены за 1, 2 и 3 штуки · все скидки</summary>
+      <p>Сумма за заказ в евро. Под суммой — прибыль. Упаковка и доставка учтены один раз за весь заказ.</p>
+      <div id="simpleTable"></div>
+    </details>
+    <details id="financeChoice"><summary>Пластик и упаковка из Meora Finance</summary>
+      <button type="button" id="getPrices">Загрузить цены из Finance</button>
+      <p id="priceSyncStatus" role="status"></p>
+      <div id="pricePickers" hidden>
+        <label>Основной пластик<select id="choosePlastic"></select></label>
+        <div id="packChoices"></div><button type="button" id="addPack">+ Упаковка</button>
+        <div id="pieceChoices"></div>
+        <p>У деталей с отдельным пластиком сохраняется своя цена. Задай количество для каждой позиции упаковки. Если изменить сумму упаковки вручную, она заменит выбранный состав. Выбранные цены сохраняются до следующего выбора.</p>
+      </div>
+      <details><summary>Загрузить список из файла</summary>
+        <p>Если вкладки не связались, скачай список в <a href="https://finance.meorahome.com/?calculator=prices#finance" target="_blank" rel="noopener">Meora Finance</a>.</p>
+        <input type="file" accept=".json" aria-label="Загрузить файл цен">
+      </details>
+    </details>
+    <input type="hidden" id="stockPlastic"><input type="hidden" id="stockPack">
+    <details id="simpleSettings"><summary>Настройки и состав цены</summary>
+      <p id="simpleBreakdown"></p>
+      <div class="batch-fields">
+        <label>Пластик, €/кг<input type="text" id="simpleFilament" inputmode="decimal" value="23"></label>
+        <label>Ручная работа, €/шт.<input type="text" id="simpleLabor" inputmode="decimal" value="0"></label>
+        <label>Прочие затраты, €/шт.<input type="text" id="simpleExtra" inputmode="decimal" value="0"></label>
+      </div>
+      <div id="materialOverrides" class="batch-fields"></div>
+      <p>Время можно ввести как 1,5 или 1:30. Граммы и часы указывай на одно изделие с учётом отходов. Брак автоматически не добавляется.</p>
+      <div class="batch-fields" id="simpleTerms"></div>
+      <p>Целевая маржа заложена в цену после скидки 20%. Прибыль рассчитана после указанных комиссий и налогов, до постоянных расходов и рекламы. Offsite Ads и налоги на комиссии исключены.</p>
+      <p>Для точного замера энергии, брака, своей цены и готовых наборов выбери «Партия» или «Готовая сумма» вверху. В простом расчёте три штуки — три единицы одного товара.</p>
+      <details><summary>Принтер и электричество</summary>
+        <p>Если мощность пустая, для оценки используем 150 Вт. Внеси среднюю мощность по своему замеру, чтобы уточнить цену.</p>
+        <div id="simpleMachine"></div>
+      </details>
+      <div id="simpleFees"></div>
+    </details>
+  </div>
+  <div id="advancedPricing">
+  <h2>Цена на Etsy · 1, 2 и 3 штуки</h2>
   <div id="quickEntry">
     <div class="batch-fields">
       <label>Себестоимость 1 шт., €<input type="number" id="knownUnit" min="0" step="any" placeholder="С трудом и браком"></label>
@@ -605,7 +702,9 @@
     <a id="detailLink" href="#saleResults">Подробный расчёт</a>
     <a id="setsLink" href="#setDetails">Калькулятор набора</a>
   </nav>
+</div>
 </section>
+<div id="advancedPanels" hidden>
 <section class="card" id="batch">
   <div>
     <h2>01 · Профиль принтера</h2>
@@ -1277,6 +1376,7 @@
     </div>
   </details>
 
+</div>
   <footer>meora home · price calculator · 2026</footer>
 </div>
 
@@ -1390,7 +1490,8 @@ function machineSummary() {
     : 'Заполни цену, часы списания и обслуживание.';
 }
 function changed() {
-  const data={fields:fields(),ratesV1:true,ratesV2:true};
+  const data={fields:fields(),ratesV1:true,ratesV2:true,
+    pieces:pieceRows().map(row=>[row.grams.value,row.hours.value,row.price.value,row.stockKey])};
   for (const group of Object.keys(rowLabels)) data[group]=rows(group).map(row=>row.map(i=>i.value));
   write($('printerSelect').value,data);
   refresh();
@@ -1399,7 +1500,9 @@ function applyPrinter() {
   const id=$('printerSelect').value;
   const data=read(id);
   const defaults=id==='a1' ? {printerWatts:100,printerCost:400,printerHours:2000,maintPerHour:0.04,kwPrice:0.23} : {};
-  const values={...initial,...defaults,costMode:data?'batch':'manual',...data?.fields};
+  const values={...initial,...defaults,...data?.fields};
+  // Open the simplified view on migration, retaining all old batch and manual fields.
+  if(!data?.pieces || !['manual','batch','simple'].includes(values.costMode)) values.costMode='simple';
   // Fill only missing pre-upgrade values. Keep user overrides (including zero).
   if ((id==='x2d' && !data?.ratesV1) || (id==='u1' && !data?.ratesV2)) {
     for (const [k,v] of Object.entries(printerPresets[id])) {
@@ -1416,6 +1519,11 @@ function applyPrinter() {
     if(Array.isArray(saved)&&saved.length&&saved.every(Array.isArray)) saved.forEach(r=>addRow(group,r));
     else addRow(group);
   }
+  $('pieces').replaceChildren();
+  $('materialOverrides').replaceChildren();
+  if(Array.isArray(data?.pieces) && data.pieces.length && data.pieces.every(Array.isArray)) data.pieces.forEach(addPiece);
+  else addPiece();
+  renumber();
   write('active',id);
   refresh();
 }
@@ -1490,8 +1598,273 @@ function manualCost() {
 function orderCost(b,qty) {
   return b.unit*qty+b.orderMin*b.rate/60+b.packaging+number('shipping');
 }
-function drawPrices(b,f) {
-  const sets=$('saleKind').value==='set';
+
+// Reuse the same settings and pricing table in both views without copying values.
+const slots=[
+  [$('prices').closest('.price-scroll'),'simpleTable'],
+  [$('shipping').parentElement,'simpleTerms'],[$('targetMargin').parentElement,'simpleTerms'],
+  [$('machineFields'),'simpleMachine'],[$('profileRates'),'simpleMachine'],
+  [$('fees'),'simpleFees'],[$('ivaToggle').closest('.toggle-row'),'simpleFees'],
+  [$('ivaField'),'simpleFees'],[$('irpfPct').closest('.field'),'simpleFees']
+].map(([node,slot])=>{
+  const home=document.createComment('settings');
+  node.before(home);
+  return {node,home,slot:$(slot)};
+});
+let simpleView;
+function setView(simple) {
+  if(simple===simpleView) return;
+  simpleView=simple;
+  $('simpleCalc').hidden=!simple;
+  $('advancedPricing').hidden=$('advancedPanels').hidden=simple;
+  for(const {node,home,slot} of slots) {
+    if(simple) slot.append(node);
+    else home.after(node);
+  }
+}
+
+const financeOrigin='https://finance.meorahome.com';
+let financeWindow, stock=read('catalog');
+function priceKey(name,price) {return JSON.stringify([name,price]);}
+function picker(el,kind,key,onPick) {
+  el.replaceChildren(new Option('Своя цена',''));
+  for(const item of stock.entries.filter(r=>r.kind===kind)) {
+    const rate=item.price.toLocaleString('ru-RU',{maximumFractionDigits:6});
+    el.add(new Option(item.name+' · '+rate+(kind==='filament'?' €/кг':' €/'+packUnit(item.name)),priceKey(item.name,item.price)));
+  }
+  if(key && !Array.from(el.options).some(opt=>opt.value===key))
+    el.add(new Option('Прежняя цена · выбери новую',key));
+  el.value=key||'';
+  el.onchange=()=>{
+    const item=el.value?JSON.parse(el.value):null;
+    onPick(el.value,item);
+    changed();
+  };
+}
+
+function packUnit(name) {
+  if(/уч[её]т по 1 см/i.test(name))return 'см';
+  if(/уч[её]т по 1 г/i.test(name))return 'г';
+  if(/листами|по листам|· лист$/i.test(name))return 'лист';
+  if(/наборами/i.test(name))return 'набор';
+  return 'шт.';
+}
+function packRows(){
+  return Array.from($('packChoices').children,r=>[r.querySelector('select').value,r.querySelector('input').value]);
+}
+function sumPack(){
+  const lines=packRows().filter(([k])=>k);
+  $('stockPack').value=JSON.stringify(lines);
+  let total=0;
+  for(const [key,v] of lines){
+    const qty=Number(v.replace(',','.'));
+    if(!Number.isFinite(qty)||qty<=0){$('piecePack').value='';changed();return;}
+    total+=JSON.parse(key)[1]*qty;
+  }
+  $('piecePack').value=String(Number(total.toFixed(6)));
+  changed();
+}
+function addPack(key='',qty='1'){
+  const container=$('packChoices'),row=document.createElement('div');
+  row.className='pack-line';
+  const label=document.createElement('label'),sel=document.createElement('select');
+  label.textContent='Упаковка'; label.append(sel);row.append(label);
+  const amount=field(row,key?packUnit(JSON.parse(key)[0]):'Кол-во',qty,'text');
+  amount.inputMode='decimal';
+  picker(sel,'packaging',key,(newKey,item)=>{
+    amount.parentNode.firstChild.textContent=item?packUnit(item[0]):'Кол-во';
+    amount.value='1';
+    sumPack();
+  });
+  sel.options[0].textContent='Выбрать…';
+  amount.oninput=e=>{e.stopPropagation();if(sel.value)sumPack();};
+  const remove=document.createElement('button');
+  remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Убрать упаковку');
+  remove.onclick=()=>{
+    row.remove();
+    if(sel.value)sumPack();
+    if(!container.children.length)addPack();
+  };
+  row.append(remove);
+  container.append(row);
+}
+$('addPack').onclick=()=>addPack();
+
+function setupStock() {
+  $('pieceChoices').replaceChildren();
+  const valid=Array.isArray(stock?.entries);
+  $('pricePickers').hidden=!valid;
+  if(!valid) return;
+  $('priceSyncStatus').textContent='Список загружен '+stock.when+' · '+stock.entries.length+' позиций. Для обновления загрузи заново и выбери нужную цену.';
+  picker($('choosePlastic'),'filament',$('stockPlastic').value,(key,item)=>{
+    $('stockPlastic').value=key;
+    if(item) {
+      $('simpleFilament').value=item[1];
+      if(pieceRows().length===1) {pieceRows()[0].price.value='';pieceRows()[0].stockKey='';setupStock();}
+    }
+    else { $('simpleSettings').open=true; $('simpleFilament').focus(); }
+  });
+  $('packChoices').replaceChildren();
+  const pack=JSON.parse($('stockPack').value||'[]');
+  if(pack.length)for(const [k,q] of pack)addPack(k,q);else addPack();
+  pieceRows().forEach((r,i)=>{
+    if(pieceRows().length===1 && !r.price.value) return;
+    const label=document.createElement('label'),el=document.createElement('select');
+    label.textContent='Пластик детали '+(i+1);
+    label.append(el);
+    $('pieceChoices').append(label);
+    picker(el,'filament',r.stockKey,(key,item)=>{
+      r.stockKey=key;
+      r.price.value=item?item[1]:'';
+      el.options[0].textContent='Как у всего изделия';
+    });
+    el.options[0].textContent=(!r.stockKey&&r.price.value)?'Своя цена в настройках':'Как у всего изделия';
+  });
+}
+function receivePrices(data) {
+  if(data?.type!=='meora-prices-v1'||!Array.isArray(data.entries)||data.entries.length>10000)
+    throw Error('Нужен список цен из Meora Finance.');
+  const clean=new Map();
+  for(const {kind,name,price} of data.entries) {
+    if(!['filament','packaging'].includes(kind)||typeof name!=='string'||!name.trim()||name.length>512||!Number.isFinite(price)||price<=0)
+      throw Error('Проверь файл цен.');
+    clean.set(kind+priceKey(name,price),{kind,name,price});
+  }
+  if(!clean.size) throw Error('Нет партий с остатком и ценой.');
+  stock={when:new Date().toLocaleDateString('ru-RU'),entries:Array.from(clean.values()).sort((a,b)=>a.name.localeCompare(b.name,'ru'))};
+  write('catalog',stock);
+  setupStock();
+  refresh();
+}
+$('getPrices').onclick=()=>{
+  financeWindow=window.open(financeOrigin+'/?calculator=prices#finance','_blank');
+  $('priceSyncStatus').textContent=financeWindow?'В Finance нажми «Передать цены». Если открылся вход, войди и повтори загрузку.':'Разреши открытие вкладки или загрузи файл цен.';
+};
+window.addEventListener('message',e=>{
+  if(!financeWindow || e.origin!==financeOrigin || e.source!==financeWindow || e.data?.type!=='meora-prices-v1') return;
+  try {
+    receivePrices(e.data);
+    e.source.postMessage('meora-prices-saved',financeOrigin);
+    financeWindow=null;
+  } catch(err) { $('priceSyncStatus').textContent=err.message; }
+});
+$('financeChoice').querySelector('input[type=file]').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try {
+    if(file.size>3000000)throw Error();
+    receivePrices(JSON.parse(await file.text()));
+  } catch { $('priceSyncStatus').textContent='Нужен файл цен Meora Finance в формате JSON.'; }
+  e.target.value='';
+};
+function priceEdited(el) {
+  if(el===$('piecePack')) $('stockPack').value='';
+  else if(el===$('simpleFilament')) $('stockPlastic').value='';
+  else {
+    const r=pieceRows().find(r=>r.price===el);
+    if(!r)return;
+    r.stockKey='';
+  }
+  setupStock();
+}
+
+function pieceRows(){return Array.from($('pieces').children);}
+function renumber() {
+  setupStock();
+  pieceRows().forEach((row,i)=>{
+    row.querySelector('strong').textContent='Деталь '+(i+1);
+    row.querySelector('button').setAttribute('aria-label','Удалить деталь '+(i+1));
+    row.price.parentNode.firstChild.textContent='Деталь '+(i+1)+' · другая цена, €/кг';
+  });
+}
+function addPiece(values=[]) {
+  const row=document.createElement('div');
+  row.className='piece';
+  row.stockKey=values[3]||'';
+  row.append(document.createElement('strong'));
+  row.grams=field(row,'Пластик, г',values[0],'text');
+  row.hours=field(row,'Время, ч',values[1],'text');
+  row.price=field($('materialOverrides'),'Цена',values[2],'text');
+  row.grams.placeholder='30';
+  row.hours.placeholder='1,5 или 1:30';
+  row.price.placeholder='Общая цена';
+  row.grams.inputMode=row.price.inputMode='decimal';
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='×';
+  button.onclick=()=>{
+    if(pieceRows().length<=1) return;
+    row.price.parentElement.remove();
+    row.remove();
+    renumber(); changed();
+  };
+  row.append(button);
+  $('pieces').append(row);
+  return row;
+}
+$('addPiece').onclick=()=>{
+  const row=addPiece();
+  renumber(); changed(); row.grams.focus();
+};
+function decimal(el,name,clock=false) {
+  const raw=el.value.trim().replace(',','.');
+  const match=clock && raw.match(/^(\d+):([0-5]\d)$/);
+  const n=match?Number(match[1])+Number(match[2])/60:Number(raw);
+  if ((!match && !/^(\d+\.?\d*|\.\d+)$/.test(raw)) || !Number.isFinite(n))
+    throw new InputError('Проверь '+name+(clock?' · например, 1,5 или 1:30.':'.'));
+  return n;
+}
+const ru=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3});
+const euro=n=>cents(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function simplePrice() {
+  $('simpleAnswer').hidden=$('morePrices').hidden=true;
+  $('simpleStatus').textContent=$('simpleBreakdown').textContent=$('assumptions').textContent='';
+  try {
+    let grams=0,time=0,plastic=0;
+    const prices=new Set();
+    const rows=pieceRows();
+    for(const [i,row] of rows.entries()) {
+      const which=rows.length>1?' для детали '+(i+1):'';
+      if(!row.grams.value.trim() || !row.hours.value.trim())
+        throw new InputError('Введи граммы и время'+which+' — цена появится сразу.');
+      const g=decimal(row.grams,'вес'+which), h=decimal(row.hours,'время'+which,true);
+      if(!g&&!h) throw new InputError('Укажи расход пластика или время'+which+'.');
+      const p=decimal(row.price.value.trim()?row.price:$('simpleFilament'),'цену пластика в настройках'+which);
+      if(g>0 && p<=0) throw new InputError('В настройках укажи цену пластика больше нуля'+which+'.');
+      grams+=g; time+=h; plastic+=g*p/1000; prices.add(p);
+    }
+    if(!grams||!time) throw new InputError('Укажи общий расход пластика и время печати больше нуля.');
+    const pack=decimal($('piecePack'),$('stockPack').value?'количество упаковки в Meora Finance':'стоимость упаковки');
+    const labor=decimal($('simpleLabor'),'стоимость работы в настройках');
+    const extra=decimal($('simpleExtra'),'прочие затраты в настройках');
+    const estimated=!$('printerWatts').value && !$('printerWatts').validity.badInput;
+    const watts=estimated?150:number('printerWatts',true);
+    const electricity=time*watts/1000*number('kwPrice');
+    const machine=time*(number('printerCost')/number('printerHours',true)+number('maintPerHour'));
+    const unit=plastic+electricity+machine+labor+extra;
+    const b={unit,packaging:pack,orderMin:0,rate:0};
+    const cost=orderCost(b,1), f=terms();
+    const sale=quote(cost,f), full=cents(sale/0.80);
+    if(!Number.isSafeInteger(Math.round(full*300))) throw new InputError('Слишком большие значения.');
+    $('simpleCostText').textContent='Себестоимость с упаковкой · '+euro(unit+pack)+'  ('+ru(grams)+' г · '+ru(time)+' ч)';
+    $('simpleFull').textContent=euro(full);
+    $('simpleSale').textContent=euro(sale);
+    $('fullProfit').textContent='Прибыль '+euro(earnings(full,cost,f).net);
+    $('saleProfit').textContent='Прибыль '+euro(earnings(sale,cost,f).net);
+    $('assumptions').textContent='Пластик '+[...prices].map(ru).join(' / ')+' €/кг · '+ru(watts)+' Вт'+(estimated?' (оценка)':'')
+      +' · труд '+euro(labor)+' · доставка '+euro(number('shipping'));
+    $('simpleBreakdown').textContent='Пластик '+euro(plastic)+' · электричество '+euro(electricity)
+      +' · амортизация и обслуживание '+euro(machine)+' · труд и прочее '+euro(labor+extra)
+      +' · упаковка '+euro(pack)+'. Минимальная цена на Etsy '+euro(roundUp((cost+f.listing+f.fixed)/f.keep))+'.';
+    drawPrices(b,f,true);
+    $('simpleAnswer').hidden=$('morePrices').hidden=false;
+  } catch(err) {
+    if(!(err instanceof InputError)) throw err;
+    $('simpleStatus').textContent=err.message;
+  }
+}
+
+function drawPrices(b,f,auto=false) {
+  const sets=!auto && $('saleKind').value==='set';
   $('setBases').hidden=!sets;
   $('basis').textContent=sets
     ? 'Набор продаётся одним листингом. У каждого набора своя полная цена и одна плата за листинг.'
@@ -1509,9 +1882,9 @@ function drawPrices(b,f) {
     const fees=f?{...f,listing:f.listing*units}:null;
     const entered=input.valueAsNumber;
     let base=null;
-    if(input.validity.badInput || (input.value!=='' && !(entered>0))) {
+    if(!auto && (input.validity.badInput || (input.value!=='' && !(entered>0)))) {
       $('priceError').textContent='Введи цену больше нуля или оставь поле пустым для автоматического расчёта.';
-    } else if(input.value!=='') base=cents(entered)*units;
+    } else if(!auto && input.value!=='') base=cents(entered)*units;
     else if(b) base=cents(quote(sets?cost:orderCost(b,1),f)/0.80)*units;
     for (const discount of [0,15,20,25]) {
       const cell=tr.insertCell();
@@ -1529,6 +1902,12 @@ function drawPrices(b,f) {
 }
 function refresh() {
   machineSummary();
+  setView($('costMode').value==='simple');
+  if(simpleView) {
+    $('ivaField').style.display=$('ivaToggle').checked?'block':'none';
+    simplePrice();
+    return;
+  }
   const manual=$('costMode').value==='manual';
   $('quickEntry').hidden=!manual;
   $('batch').hidden=manual;
@@ -1884,7 +2263,7 @@ $('freshBatch').onclick=()=>{
 };
 $('addMaterial').onclick=()=>{addRow('materials');changed();};
 $('addRun').onclick=()=>{addRow('runs');changed();};
-document.addEventListener('input',e=>{ if(e.target.matches('input,#saleKind,#costMode')) changed(); });
+document.addEventListener('input',e=>{ if(e.target.matches('input:not([type=file]),#saleKind,#costMode')) { priceEdited(e.target); changed(); } });
 $('printerSelect').addEventListener('change',applyPrinter);
 const active=read('active');
 if(['a1','x2d','u1'].includes(active)) $('printerSelect').value=active;
