@@ -609,8 +609,27 @@
 <section class="card" id="batch">
   <div>
     <h2>01 · Профиль принтера</h2>
-    <p>Настройки, ставки и последняя партия сохраняются отдельно для каждого принтера только в этом браузере. Для X2D и U1 введи свои данные. Цифры A1 и начальные настройки продаж — примеры.</p>
+    <p>Настройки, ставки и последняя партия сохраняются отдельно для каждого принтера только в этом браузере. Для X2D есть стартовые ставки. Для U1 введи свои данные. Цифры A1 и начальные настройки продаж — примеры.</p>
     <div class="batch-fields" id="machineFields"></div>
+    <div id="x2dRates" hidden>
+      <p id="machineSummary" aria-live="polite"></p>
+      <label>Варианты тарифа, €/кВт·ч
+        <select id="tariffPreset">
+          <option value="">Свой тариф · поле выше</option>
+          <option value="0.3069">0,3069 · последний счёт</option>
+          <option value="0.2691">0,2691 · среднее за три счёта</option>
+          <option value="0.3931">0,3931 · P1</option>
+          <option value="0.2892">0,2892 · P2</option>
+          <option value="0.2641">0,2641 · P3</option>
+        </select>
+      </label>
+      <details><summary>Как рассчитаны стартовые ставки X2D</summary>
+        <p>Цена 762 €. План списания 4 года × 250 дней × 4 ч = 4 000 ч, без остаточной стоимости. Резерв на запчасти и уход 60 € на 1 000 ч = 0,06 €/ч. Оба допущения можно заменить. Они не задают срок службы принтера.</p>
+        <p>Июль–октябрь 2026. Средние взвешены по расходу электричества из счетов. Ставки P1, P2 и P3 взяты из последнего периода. Включены налог на электричество и IVA без вычета. Постоянные платежи исключены. Сверяй тариф по новым счетам.</p>
+        <p>Одна ставка применяется ко всей партии. Если печать захватывает несколько периодов, выбери среднюю или введи свою по замерам. Мощность заполняй только при отсутствии замера в кВт·ч.</p>
+        <button type="button" id="applyRates">Подставить стартовые ставки X2D</button>
+      </details>
+    </div>
     <details><summary>Что замерить на X2D и U1</summary>
       <p>Повтори печать одной модели на каждом принтере. Запиши принтер, сопло, материал, слой, заполнение, поддержки и количество на столе. Если продаёшь многоцветные изделия, проведи отдельную пробу со сменами цвета.</p>
       <p>От запуска на холодном принтере до окончания цикла запиши часы и разницу показаний розеточного счётчика в кВт·ч. Средние Вт = 1 000 × кВт·ч ÷ часы. Для каждой катушки взвесь расход до и после. Включи поддержки, продувку, башню и неудачные попытки один раз.</p>
@@ -1337,8 +1356,31 @@ function write(key, data) {
 function rows(group) {
   return Array.from($(group).children,row=>Array.from(row.querySelectorAll('input')));
 }
+const x2dDefaults={printerCost:762,printerHours:4000,maintPerHour:0.06,kwPrice:0.3069};
+$('applyRates').onclick=()=>{
+  if($('printerSelect').value!=='x2d' || !confirm('Заменить цену, часы списания, обслуживание и тариф X2D? Остальные данные сохранятся.')) return;
+  for(const [k,v] of Object.entries(x2dDefaults)) $(k).value=v;
+  changed();
+};
+$('tariffPreset').onchange=e=>{
+  if(e.target.value==='') { $('kwPrice').focus(); $('kwPrice').select(); return; }
+  $('kwPrice').value=e.target.value;
+  changed();
+};
+function machineSummary() {
+  const x2d=$('printerSelect').value==='x2d';
+  $('x2dRates').hidden=!x2d;
+  if(!x2d) return;
+  const preset=$('tariffPreset'), price=$('kwPrice').valueAsNumber;
+  preset.value=Array.from(preset.options).find(o=>o.value && Number(o.value)===price)?.value || '';
+  const [cost,hours,service]=['printerCost','printerHours','maintPerHour'].map(k=>$(k).valueAsNumber);
+  const perHour=cost/hours+service;
+  $('machineSummary').textContent=cost>=0 && hours>0 && service>=0 && Number.isFinite(perHour)
+    ? 'Амортизация и обслуживание · '+perHour.toFixed(4).replace('.',',')+' €/ч. Электричество считается отдельно.'
+    : 'Заполни цену, часы списания и обслуживание.';
+}
 function changed() {
-  const data={fields:fields()};
+  const data={fields:fields(),ratesV1:true};
   for (const group of Object.keys(rowLabels)) data[group]=rows(group).map(row=>row.map(i=>i.value));
   write($('printerSelect').value,data);
   refresh();
@@ -1348,6 +1390,12 @@ function applyPrinter() {
   const data=read(id);
   const defaults=id==='a1' ? {printerWatts:100,printerCost:400,printerHours:2000,maintPerHour:0.04,kwPrice:0.23} : {};
   const values={...initial,...defaults,costMode:data?'batch':'manual',...data?.fields};
+  // Fill only missing pre-upgrade values. Keep user overrides (including zero).
+  if (id==='x2d' && !data?.ratesV1) {
+    for (const [k,v] of Object.entries(x2dDefaults)) {
+      if (values[k]==='' || values[k]==null) values[k]=v;
+    }
+  }
   for (const el of inputs) {
     if(el.type==='checkbox') el.checked=values[el.id]===true;
     else el.value=values[el.id];
@@ -1470,6 +1518,7 @@ function drawPrices(b,f) {
   }
 }
 function refresh() {
+  machineSummary();
   const manual=$('costMode').value==='manual';
   $('quickEntry').hidden=!manual;
   $('batch').hidden=manual;
