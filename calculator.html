@@ -579,6 +579,10 @@
   #simpleCalc details {border-top:1px solid var(--border);padding:.65rem 0}
   #simpleCalc summary {color:var(--accent);font-size:.91rem;cursor:pointer;font-weight:600}
   #simpleCalc details[open]>summary {margin-bottom:.8rem}
+  #etsy .discountAlert:not(:empty) {color:#81291f;background:#fff1e7;padding:.6rem;border-radius:8px}
+  #etsy #reserveNote {font-size:.82rem}
+  #etsy #ownReserve {min-height:0;width:auto}
+  #prices td:has(.loss) {background:#fff0ea}
   #simpleStatus {color:#944323}
   #etsy #simpleCostText {font-size:.92rem;margin:1rem 0 .55rem}
   .offers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#244c3e;border-radius:12px;overflow:hidden}
@@ -625,10 +629,12 @@
     <div id="simpleAnswer" aria-live="polite">
       <p id="simpleCostText"></p>
       <div class="offers">
-        <div>Цена на Etsy<strong id="simpleFull">—</strong><small id="fullProfit"></small></div>
+        <div>В листинг Etsy<strong id="simpleFull">—</strong><small id="fullProfit"></small></div>
         <div>Со скидкой 20%<strong id="simpleSale">—</strong><small id="saleProfit"></small></div>
       </div>
     </div>
+    <p id="reserveNote" hidden>Запас на скидку 20% уже включён. Прибыль — по указанным затратам.</p>
+    <p class="discountAlert" id="simpleRisk" role="status"></p>
     <p id="assumptions"></p>
     <details id="morePrices"><summary>Цены за 1, 2 и 3 штуки · все скидки</summary>
       <p>Сумма за заказ в евро. Под суммой — прибыль. Упаковка и доставка учтены один раз за весь заказ.</p>
@@ -659,7 +665,7 @@
       <div id="materialOverrides" class="batch-fields"></div>
       <p>Время можно ввести как 1,5 или 1:30. Граммы и часы указывай на одно изделие с учётом отходов. Брак автоматически не добавляется.</p>
       <div class="batch-fields" id="simpleTerms"></div>
-      <p>Целевая маржа заложена в цену после скидки 20%. Прибыль рассчитана после указанных комиссий и налогов, до постоянных расходов и рекламы. Offsite Ads и налоги на комиссии исключены.</p>
+      <p>Цена листинга = цена для заданной маржи ÷ 0,8, с округлением вверх до цента. Скидку объявляй от реальной обычной цены по <a href="https://www.etsy.com/legal/sellers/">правилам Etsy</a>. Прибыль рассчитана после указанных комиссий и налогов, до постоянных расходов и рекламы. Offsite Ads и налоги на комиссии исключены.</p>
       <p>Для точного замера энергии, брака, своей цены и готовых наборов выбери «Партия» или «Готовая сумма» вверху. В простом расчёте три штуки — три единицы одного товара.</p>
       <details><summary>Принтер и электричество</summary>
         <p>Если мощность пустая, для оценки используем 150 Вт. Внеси среднюю мощность по своему замеру, чтобы уточнить цену.</p>
@@ -681,8 +687,9 @@
   <div class="batch-fields">
     <label>Доставка в цене, €/заказ<input type="number" id="shipping" value="0" step="any" min="0"></label>
     <label>Маржа до IRPF, %<input type="number" id="targetMargin" value="64" step="any" min="0"></label>
-    <label>Моя цена 1 шт. до скидок, €<input type="number" id="myPrice" step="0.01" min="0" placeholder="Авто"></label>
+    <label>Моя цена 1 шт., €<input type="number" id="myPrice" step="0.01" min="0" placeholder="Авто"></label>
   </div>
+  <label><input id="ownReserve" type="checkbox"> Мои суммы — цены после скидки 20%. Добавить запас в листинг для штуки и наборов.</label>
   <p id="priceGuide">За 1 шт. · минимум <b id="quickMin">—</b> · цена для заданной маржи <b id="quickTarget">—</b> · листинг с запасом на −20% <b id="quickBase">—</b></p>
   <label>Как продаём
     <select id="saleKind"><option value="units">Поштучно в одном заказе</option><option value="set">Готовые наборы по 2 или 3</option></select>
@@ -691,6 +698,7 @@
     <label>Моя цена набора 2 шт., €<input id="base2" type="number" step="0.01" min="0" placeholder="Авто"></label>
     <label>Моя цена набора 3 шт., €<input id="base3" type="number" step="0.01" min="0" placeholder="Авто"></label>
   </div>
+  <p class="discountAlert" id="advancedRisk" role="status"></p>
   <p id="priceError" role="status"></p>
   <p><strong>Итого за заказ, €</strong> · ниже мелким шрифтом прибыль (+) или убыток (−).</p>
   <div class="price-scroll"><table id="prices" aria-label="Цена и прибыль за заказ в евро">
@@ -698,7 +706,7 @@
     <tbody></tbody>
   </table></div>
   <p id="basis"></p>
-  <p>Таблица использует твою цену. Если поле пустое, берётся цена листинга с запасом на скидку 20%. В таблице доставка, упаковка, работа по заказу и фиксированная комиссия оплаты учитываются один раз, одинаково для 1–3 шт. Для другой упаковки или доставки воспользуйся калькулятором набора ниже.</p>
+  <p>Без галочки введённая сумма — полная цена до скидок. Прибыль и порог убытка учитывают только введённые расходы. Если поле пустое, берётся цена листинга с запасом на скидку 20%. В таблице доставка, упаковка, работа по заказу и фиксированная комиссия оплаты учитываются один раз, одинаково для 1–3 шт. Для другой упаковки или доставки воспользуйся калькулятором набора ниже.</p>
   <nav>
     <a href="#fees" onclick="document.getElementById('fees').open=true">Комиссии</a>
     <a href="#taxes" onclick="document.getElementById('taxes').open=true">IVA и IRPF</a>
@@ -819,7 +827,7 @@
         <div id="markupDiff" style="font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--accent2)">—</div>
       </div>
       <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);line-height:1.6">
-        Craftybase считает от себестоимости (пластики + печать + расходники + упаковка + труд). Если выше рек. цены — можно поднять.
+        Craftybase считает от себестоимости (пластики + печать + расходники + упаковка + труд). Это сравнение по множителю. Для скидок используй цену листинга вверху.
       </div>
     </div>
 
@@ -828,12 +836,12 @@
       <div>
         <div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent2);margin-bottom:0.35rem">🚀 Цена на старт магазина</div>
         <div id="launchPrice" style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--accent2)">—</div>
-        <div style="margin-top:0.2rem;font-size:0.7rem;color:rgba(255,255,255,0.4)">минимальная × 1.15</div>
+        <div style="margin-top:0.2rem;font-size:0.7rem;color:rgba(255,255,255,0.4)">в листинг с запасом на −20%</div>
       </div>
       <div>
-        <div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:0.35rem">Прибыль по стартовой</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:0.35rem">Прибыль при −20%</div>
         <div id="launchProfit" style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff">—</div>
-        <div style="margin-top:0.2rem;font-size:0.7rem;color:rgba(255,255,255,0.4)">не в убытке, но скромно</div>
+        <div style="margin-top:0.2rem;font-size:0.7rem;color:rgba(255,255,255,0.4)">цена после скидки ≈ минимум × 1,15</div>
       </div>
       <div style="font-size:0.78rem;color:rgba(255,255,255,0.5);line-height:1.5">
         Стартовая цена и скидки — варианты для сравнения. Оцени заработок и проверь условия акции до публикации.
@@ -902,16 +910,16 @@
         <div id="setCost" style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--text)">—</div>
       </div>
       <div>
-        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Рек. цена сета</div>
+        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">В листинг за набор</div>
         <div id="setRecPrice" style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--accent)">—</div>
         <div id="setRecPriceNote" style="font-size:0.65rem;color:var(--muted);margin-top:0.15rem"></div>
       </div>
       <div>
-        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Прибыль</div>
+        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Прибыль при −20%</div>
         <div id="setProfit" style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--green)">—</div>
       </div>
       <div>
-        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Скидка vs ×шт</div>
+        <div style="font-size:0.65rem;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.3rem">Экономия набора при −20%</div>
         <div id="setDiscount" style="font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--accent2)">—</div>
         <div id="setDiscountSub" style="font-size:0.65rem;color:var(--muted);margin-top:0.15rem"></div>
         <div style="font-size:0.65rem;color:var(--muted);margin-top:0.1rem">привлекательность для покупателя</div>
@@ -979,19 +987,19 @@
         <div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,0.08);padding-top:1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem 2rem">
           <div>
             <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Хочешь дать скидку 15%?</div>
-            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">Ставь в листинге:</div>
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">Полная цена</div>
             <div id="myListing15" style="font-family:'DM Mono',monospace;font-size:1.1rem;color:#fff">—</div>
             <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">покупатель заплатит <span id="myAfter15" style="color:rgba(255,255,255,0.6)">—</span></div>
           </div>
           <div>
             <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Хочешь дать скидку 20%?</div>
-            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">Ставь в листинге:</div>
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">Полная цена</div>
             <div id="myListing20" style="font-family:'DM Mono',monospace;font-size:1.1rem;color:#fff">—</div>
             <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">покупатель заплатит <span id="myAfter20" style="color:rgba(255,255,255,0.6)">—</span></div>
           </div>
           <div>
             <div style="font-size:0.62rem;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.4rem">Прибыль при скидке 20%</div>
-            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">если снизить введённую цену</div>
+            <div style="font-size:0.7rem;color:rgba(255,255,255,0.4);margin-bottom:0.2rem">от полной цены листинга</div>
             <div id="myProfit20" style="font-family:'DM Mono',monospace;font-size:1.1rem;color:#fff">—</div>
             <div style="font-size:0.65rem;color:rgba(255,255,255,0.3);margin-top:0.15rem">вместо <span id="myProfitFull" style="color:rgba(255,255,255,0.5)">—</span></div>
           </div>
@@ -1593,6 +1601,15 @@ function earnings(price,cost,f) {
 
 const cents = value => Math.round(value*100+1e-8)/100;
 const roundUp = value => Math.ceil(value*100-1e-8)/100;
+// Round the listing up, then compute what the buyer actually pays.
+function plan(target,discount=20) {
+  const full=roundUp(target*100/(100-discount));
+  return {full,paid:cents(full*(100-discount)/100)};
+}
+function ownListing(input=$('myPrice')) {
+  const v=cents(input.valueAsNumber);
+  return v>0 ? ($('ownReserve').checked ? plan(v).full : v) : 0;
+}
 function manualCost() {
   if($('knownUnit').value==='') throw new InputError('Введи себестоимость штуки для расчёта прибыли. Чтобы посмотреть только скидки, заполни «Моя цена».');
   const unit=number('knownUnit');
@@ -1863,6 +1880,8 @@ function decimal(el,name,clock=false) {
 const ru=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3});
 const euro=n=>cents(n).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 function simplePrice() {
+  $('simpleRisk').textContent='';
+  $('reserveNote').hidden=true;
   $('simpleAnswer').hidden=$('morePrices').hidden=true;
   $('simpleStatus').textContent=$('simpleBreakdown').textContent=$('assumptions').textContent='';
   try {
@@ -1890,7 +1909,7 @@ function simplePrice() {
     const unit=plastic+electricity+machine+labor+extra;
     const b={unit,packaging:pack,orderMin:0,rate:0};
     const cost=orderCost(b,1), f=terms();
-    const sale=quote(cost,f), full=cents(sale/0.80);
+    const {paid:sale,full}=plan(quote(cost,f));
     if(!Number.isSafeInteger(Math.round(full*300))) throw new InputError('Слишком большие значения.');
     $('simpleCostText').textContent='Себестоимость с упаковкой · '+euro(unit+pack)+'  ('+ru(grams)+' г · '+ru(time)+' ч)';
     $('simpleFull').textContent=euro(full);
@@ -1903,6 +1922,7 @@ function simplePrice() {
       +' · амортизация и обслуживание '+euro(machine)+' · труд и прочее '+euro(labor+extra)
       +' · упаковка '+euro(pack)+'. Минимальная цена на Etsy '+euro(roundUp((cost+f.listing+f.fixed)/f.keep))+'.';
     drawPrices(b,f,true);
+    $('reserveNote').hidden=false;
     $('simpleAnswer').hidden=$('morePrices').hidden=false;
   } catch(err) {
     if(!(err instanceof InputError)) throw err;
@@ -1919,6 +1939,7 @@ function drawPrices(b,f,auto=false) {
   const renderNum=v=>v.toFixed(2).replace('.',',');
   const body=$('prices').tBodies[0];
   body.replaceChildren();
+  const risks=[];
   for (const qty of [1,2,3]) {
     const tr=body.insertRow();
     const th=document.createElement('th');
@@ -1931,21 +1952,34 @@ function drawPrices(b,f,auto=false) {
     let base=null;
     if(!auto && (input.validity.badInput || (input.value!=='' && !(entered>0)))) {
       $('priceError').textContent='Введи цену больше нуля или оставь поле пустым для автоматического расчёта.';
-    } else if(!auto && input.value!=='') base=cents(entered)*units;
-    else if(b) base=cents(quote(sets?cost:orderCost(b,1),f)/0.80)*units;
+    } else if(!auto && input.value!=='') base=ownListing(input)*units;
+    else if(b) base=plan(quote(sets?cost:orderCost(b,1),f)).full*units;
+    let firstLoss;
     for (const discount of [0,15,20,25]) {
       const cell=tr.insertCell();
       if(base===null) { cell.textContent='—'; continue; }
       const paid=cents(base*(100-discount)/100);
       cell.textContent=renderNum(paid);
       if(!b) continue;
-      const net=cents(earnings(paid,cost,fees).net);
+      const raw=earnings(paid,cost,fees).net, net=cents(raw);
       const profit=document.createElement('small');
       profit.textContent=(net<0?'−':'+')+renderNum(Math.abs(net));
-      if(net<0) profit.className='loss';
+      if(raw < -1e-9) {
+        profit.className='loss';
+        if(net===0) profit.textContent='−<0,01';
+        firstLoss??=discount;
+      }
       cell.append(profit);
     }
+    if(firstLoss!==undefined) {
+      const discount=Math.max(20,firstLoss);
+      const min=roundUp((cost+fees.listing+fees.fixed)/fees.keep);
+      const safe=roundUp(plan(min,discount).full/units);
+      risks.push(qty+' шт. — убыток '+(firstLoss?'при −'+firstLoss+'%':'даже без скидки')
+        +'. Для −'+discount+'% минимум в листинге '+euro(safe)+(sets&&qty>1?' за набор.':' за штуку.'));
+    }
   }
+  $(auto?'simpleRisk':'advancedRisk').textContent=risks.join(' ');
 }
 function refresh() {
   machineSummary();
@@ -1994,8 +2028,8 @@ function calc(b,f) {
   const directCosts=b.unit+b.orderMin*rate/60+packaging+shipping;
   const listing=f.listing;
   const minPrice=roundUp((directCosts+listing+f.fixed)/f.keep);
-  const recPrice=quote(directCosts,f);
-  const recListing=cents(recPrice/0.80);
+  const target=quote(directCosts,f);
+  const {full:recListing,paid:recPrice}=plan(target);
   const txRec=recPrice*f.tx, pymtRec=recPrice*f.pay+f.fixed, regRec=recPrice*f.reg;
   const {net:netProfit,tax:irpfAmt}=earnings(recPrice,directCosts,f);
   $('bIva').textContent=fmt(recPrice*f.vat);
@@ -2018,12 +2052,12 @@ function calc(b,f) {
 
     // Discount prices: to give X% off and still sell at recPrice,
     // the listing price must be recPrice / (1 - discount)
-    const listingFor15 = recPrice / 0.85;
-    const listingFor25 = recPrice / 0.75;
+    const listingFor15 = plan(target,15).full;
+    const listingFor25 = plan(target,25).full;
     $('price15').textContent = fmt(listingFor15);
     $('price20').textContent = fmt(listingFor25);
-    $('after15').textContent = fmt(recPrice);
-    $('after20').textContent = fmt(recPrice);
+    $('after15').textContent = fmt(plan(target,15).paid);
+    $('after20').textContent = fmt(plan(target,25).paid);
 
   const netSale20=earnings(recListing,directCosts,f).net;
     $('profit20').textContent = fmt(netSale20);
@@ -2041,8 +2075,8 @@ function calc(b,f) {
     }
 
     // Launch price (min × 1.15)
-    const launchPrice = minPrice * 1.15;
-  const netLaunch=earnings(launchPrice,directCosts,f).net;
+    const {full:launchPrice,paid:launchSale}=plan(roundUp(minPrice*1.15));
+  const netLaunch=earnings(launchSale,directCosts,f).net;
     $('launchPrice').textContent  = fmt(launchPrice);
     $('launchProfit').textContent = fmt(netLaunch);
     $('bMaterials').textContent    = fmt(plaCost);
@@ -2077,7 +2111,7 @@ function calc(b,f) {
     const faireCommNew = number('faireComm') / 100;
     const faireCommReg = number('faireCommReg') / 100;
     // Use manually entered price if available, otherwise recommended price
-    const myPriceVal = cents(+$('myPrice').value) || 0;
+    const myPriceVal = ownListing();
     const retailForFaire = myPriceVal > 0 ? myPriceVal : recPrice;
     // Traditional rule: wholesale = retail / 2
     const wholesalePrice = retailForFaire / 2;
@@ -2140,7 +2174,7 @@ function calc(b,f) {
     const faireSalesNow = +$('faireSalesPerMonth').value || 0;
 
     // Use myPrice if filled, otherwise recPrice
-    const myPriceVal2 = cents(+$('myPrice').value) || 0;
+    const myPriceVal2 = ownListing();
     const etsyPriceForBE = myPriceVal2 > 0 ? myPriceVal2 : recPrice;
 
     // Recalculate Etsy profit per unit at chosen price
@@ -2196,7 +2230,7 @@ function calc(b,f) {
 }
 
 function calcMyPrice(directCosts,f,lastRecListing) {
-    const p = cents(parseFloat($('myPrice').value));
+    const p=ownListing();
     if (!p || p <= 0) {
       ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20','myListing15','myListing20','myProfitFull'].forEach(id => $(id).textContent = '—');
       ['myProfit','myMargin','myVsRec','myAfter15','myAfter20','myProfit20','myListing15','myListing20','myProfitFull'].forEach(id => $(id).style.color = '');
@@ -2217,10 +2251,10 @@ function calcMyPrice(directCosts,f,lastRecListing) {
     $('myVsRec').textContent = (diff >= 0 ? '+' : '') + fmt(diff);
     $('myVsRec').style.color = diff >= 0 ? '#4ade80' : 'rgba(255,200,100,0.9)';
 
-    $('myAfter15').textContent = fmt(p);
-    $('myAfter20').textContent = fmt(p);
-    $('myListing15').textContent = fmt(p / 0.85);
-    $('myListing20').textContent = fmt(p / 0.80);
+    for (const d of [15,20]) {
+      $('myListing'+d).textContent=fmt(p);
+      $('myAfter'+d).textContent=fmt(cents(p*(100-d)/100));
+    }
 
     const p20 = cents(p * 0.80);
   const net20f=earnings(p20,directCosts,f).net;
@@ -2233,6 +2267,9 @@ function calcMyPrice(directCosts,f,lastRecListing) {
     if (net < 0) {
       st.innerHTML = `⚠ Продажа в убыток — прибыль ${fmt(net)}`;
       st.style.color = '#ff9999';
+    } else if (net20f < -1e-9) {
+      st.textContent='Убыток при скидке 20%. Проверь полную цену.';
+      st.style.color='#ff9999';
     } else if (margin < 20) {
       st.innerHTML = `⚠ Маржа ${margin.toFixed(1)}% — ниже рекомендуемых 20%`;
       st.style.color = 'rgba(255,200,100,0.9)';
@@ -2253,11 +2290,12 @@ function calcSet(b,fees,lastRecPrice) {
   const override=(id,fallback)=>$(id).value===''?fallback:number(id);
   const setTotalCost=b.unit*qty+override('setPackaging',b.packaging)
     +(manual?0:override('setLaborMin',b.orderMin)*b.rate/60)+override('setShipping',number('shipping'));
-  const setRecPrice=quote(setTotalCost,fees);
+  const setTarget=quote(setTotalCost,fees);
+  const {paid:setRecPrice,full:setFull}=plan(setTarget);
   const setNetProfit=earnings(setRecPrice,setTotalCost,fees).net;
     // Single item price for comparison: myPrice if filled, else recPrice
-    const myPriceVal = cents(+$('myPrice').value) || 0;
-    const singlePrice = myPriceVal > 0 ? myPriceVal : (lastRecPrice || 0);
+    const myPriceVal = ownListing();
+    const singlePrice = myPriceVal > 0 ? cents(myPriceVal*.8) : (lastRecPrice || 0);
     const priceSource = myPriceVal > 0 ? 'моя цена' : 'рек. цена';
     const multiplePrice = singlePrice * qty;
     const saving = multiplePrice > 0 ? (1 - setRecPrice / multiplePrice) * 100 : 0;
@@ -2266,8 +2304,8 @@ function calcSet(b,fees,lastRecPrice) {
     const f = v => '€' + v.toFixed(2);
 
     $('setCost').textContent = f(setTotalCost);
-    $('setRecPrice').textContent = f(setRecPrice);
-    $('setRecPriceNote').textContent = `≈ €${(setRecPrice / qty).toFixed(2)}/шт`;
+    $('setRecPrice').textContent = f(setFull);
+    $('setRecPriceNote').textContent = 'При −20% '+f(setRecPrice);
     $('setProfit').textContent = f(setNetProfit);
     $('setProfit').style.color = setNetProfit >= 0 ? 'var(--green)' : 'var(--red)';
 
@@ -2291,12 +2329,11 @@ function calcSet(b,fees,lastRecPrice) {
     }
 
     // Discount listing prices
-    $('setListing15').textContent = f(setRecPrice / 0.85);
-    $('setAfter15').textContent   = `покупатель платит ${f(setRecPrice)}`;
-    $('setListing20').textContent = f(setRecPrice / 0.80);
-    $('setAfter20').textContent   = `покупатель платит ${f(setRecPrice)}`;
-    $('setListing25').textContent = f(setRecPrice / 0.75);
-    $('setAfter25').textContent   = `покупатель платит ${f(setRecPrice)}`;
+    for (const d of [15,20,25]) {
+      const offer=plan(setTarget,d);
+      $('setListing'+d).textContent=f(offer.full);
+      $('setAfter'+d).textContent='покупатель платит '+f(offer.paid);
+    }
   }
 $('freshBatch').onclick=()=>{
   if (!confirm('Заменить последнюю партию выбранного принтера? Расходы заказа, своя цена и данные набора также очистятся. Ставки, комиссии и профиль принтера сохранятся.')) return;
